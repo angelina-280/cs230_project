@@ -1,0 +1,10 @@
+{
+    "learning_rate": 0.001,
+    "batch_size": 16,
+    "num_epochs": 10,
+    "hidden_dim": 64,
+    "num_layers": 1,
+    "dropout": 0.0,
+    "num_struct_features": 5,
+    "use_dummy_data": true 
+}

@@ -1,0 +1,20 @@
+# Python environment
+.venv*/
+__pycache__/
+*.pyc
+
+# Data (too large for git; share via Google Drive/Box)
+data/
+
+# Experiment outputs (keep params.json, ignore weights/logs)
+experiments/**/*.keras
+experiments/**/*.log
+experiments/**/metrics_*.json
+runs/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
