@@ -1,43 +1,401 @@
-"""Convert raw data (EPFL / CESMD / OpenSees) into data/processed/{train,dev,test}.pkl"""
-import os
+"""
+TASK: Converts the raw Guan et al archive into processed data
+
+Raw data location:
+    data/raw/Guan/
+
+Required source files:
+    AllBuildingID.csv
+    BuildingDesigns/Building_<ID>/Geometry.csv
+    GroundMotions/MirandaGroundMotions/GroundMotionInfo/
+    GroundMotions/MirandaGroundMotions/Histories/
+    StructuralResponses/EDPsUnder240GMs/PeakStoryDrift/
+
+Output files:
+    data/processed/Guan/{train,dev,test}.pkl
+    data/processed/Guan/motions/Guan-GM1.npy ...
+    data/processed/Guan/buildings.csv  (six exact columns following our Excel template)
+    data/processed/Guan/buildings_extended.csv
+    data/processed/Guan/records.csv
+    data/processed/Guan/{normalization,manifest}.json
+
+The default template feature encoding pads story heights to 30 stories and
+one-hot encodes material/LFRS.
+
+Only the 621 x 240 Miranda-motion response dataset is used. The separate
+site-specific subset is intentionally excluded until its suite mapping and
+incomplete response files can be audited.
+"""
+
+
+import argparse
+import csv
+import json
 import pickle
 import random
+import re
+from fractions import Fraction
+from pathlib import Path
+
+import numpy as np
+from scipy.signal import resample_poly
 
 
-def load_raw_samples():
-    """TODO: parse your raw data into a list of dicts, each with:
-        motion      : 1D numpy array of ground acceleration (e.g. in g)
-        struct      : 1D numpy array, e.g. [n_stories, T1, height, stiffness, strength]
-        drift       : max interstory drift ratio (%)
-        building_id : which building
-        record_id   : which earthquake record (same ID across scale levels/buildings)
-    Also: standardize struct features and scale motions using TRAIN-set statistics.
-    """
-    raise NotImplementedError
+PROJECT_ROOT = Path(__file__).resolve().parent
+SOURCE = "Guan"
+
+# These are the six columns from the supplied Excel template, verbatim.
+TEMPLATE_COLUMNS = (
+    "Identifier",
+    "Material",
+    "Story Heights - ft",
+    "Bay Size (x) - ft",
+    "Bay Size (y) - ft",
+    "Type of LFRS",
+)
+MATERIAL_OPTIONS = ("Steel", "Concrete", "Timber")
+LFRS_OPTIONS = ("MRF", "Shear Wall", "Braced Frames")
 
 
-def split_by_record(samples, seed=230):
-    """60/20/20 split grouped by record, so all scale levels of a record stay together."""
-    records = sorted({s["record_id"] for s in samples})
-    random.Random(seed).shuffle(records)
-    n = len(records)
-    train_r = set(records[: int(0.6 * n)])
-    dev_r = set(records[int(0.6 * n): int(0.8 * n)])
-    splits = {"train": [], "dev": [], "test": []}
-    for s in samples:
-        if s["record_id"] in train_r:
-            splits["train"].append(s)
-        elif s["record_id"] in dev_r:
-            splits["dev"].append(s)
-        else:
-            splits["test"].append(s)
-    return splits
+def feature_names(max_stories):
+    return (
+        ("n_stories",)
+        + tuple(f"story_height_{i:02d}_ft" for i in range(1, max_stories + 1))
+        + ("bay_size_x_ft", "bay_size_y_ft")
+        + tuple(f"material_{name.lower()}" for name in MATERIAL_OPTIONS)
+        + tuple(f"lfrs_{name.lower().replace(' ', '_')}" for name in LFRS_OPTIONS)
+    )
+
+
+def resolve_path(value):
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else PROJECT_ROOT / path
+
+
+def locate_raw_data(raw_folder):
+    for candidate in (raw_folder, raw_folder / "data"):
+        if (candidate / "AllBuildingID.csv").is_file():
+            return candidate
+    raise FileNotFoundError(
+        f"Could not find AllBuildingID.csv below {raw_folder}. "
+        "Expected data/raw/Guan/data/AllBuildingID.csv or "
+        "data/raw/Guan/AllBuildingID.csv."
+    )
+
+
+def read_numbers_txt(path, cast=float):
+    return [cast(line.strip()) for line in path.read_text(encoding="utf-8-sig").splitlines()
+            if line.strip()]
+
+
+def read_strings_txt(path):
+    return [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines()
+            if line.strip()]
+
+
+def read_single_csv_row(path):
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        result = next(reader, None)
+    if result is None:
+        raise ValueError(f"Missing header or data row: {path}")
+    return result
+
+
+def read_buildings(data_root, max_buildings=None, max_stories=30):
+    """Read exact template metadata and numeric LSTM encodings from raw data."""
+    with (data_root / "AllBuildingID.csv").open(newline="", encoding="utf-8-sig") as f:
+        ids = [int(float(row[0])) for row in list(csv.reader(f))[1:] if row]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Repeated building IDs in AllBuildingID.csv")
+    if max_buildings is not None:
+        ids = ids[:max_buildings]
+
+    buildings = []
+    for numeric_id in ids:
+        base = data_root / "BuildingDesigns" / f"Building_{numeric_id}"
+        geom = read_single_csv_row(base / "Geometry.csv")
+
+        n_stories = int(float(geom["number of story"]))
+        if n_stories < 1:
+            raise ValueError(f"Invalid number of stories: {base}")
+        h_first = float(geom["first story height"])
+        h_typical = float(geom["typical story height"])
+        if h_typical <= 0:
+            raise ValueError(f"Invalid story height: {base}")
+        story_heights = [h_first] + [h_typical] * (n_stories - 1)
+        if n_stories > max_stories:
+            raise ValueError(
+                f"{SOURCE}-{numeric_id} has {n_stories} stories; "
+                f"increase --max-stories above {max_stories}"
+            )
+
+        bay_x = float(geom["X bay width"])
+        bay_y = float(geom["Z bay width"])
+
+        properties = {
+            "source_id": SOURCE,
+            "building_id": f"{SOURCE}-{numeric_id}",  # e.g. Guan-0
+            "original_building_id": numeric_id,
+            "n_stories": n_stories,
+        }
+        properties["template_row"] = {
+            "Identifier": properties["building_id"],
+            "Material": "Steel",  # Guan contains steel SMRFs, not concrete.
+            "Story Heights - ft": json.dumps(story_heights),
+            "Bay Size (x) - ft": bay_x,
+            "Bay Size (y) - ft": bay_y,
+            "Type of LFRS": "MRF",
+        }
+        padded_heights = story_heights + [0.0] * (max_stories - n_stories)
+        # One-hot categories follow the Excel template's options. All Guan
+        # cases are Steel/MRF, but the encoding extends to future sources.
+        values = (
+            [n_stories] + padded_heights + [bay_x, bay_y]
+            + [float(option == "Steel") for option in MATERIAL_OPTIONS]
+            + [float(option == "MRF") for option in LFRS_OPTIONS]
+        )
+        physical = np.asarray(values, dtype=np.float64)
+        if not np.all(np.isfinite(physical)) or np.any(physical < 0):
+            raise ValueError(f"Invalid structural features in {base}")
+        properties["struct_raw"] = physical
+        buildings.append(properties)
+    return buildings
+
+
+def resample_acceleration(accel, original_dt, target_dt):
+    """Resample to a common physical time step with an anti-aliasing FIR filter."""
+    ratio = Fraction(str(original_dt)) / Fraction(str(target_dt))
+    if max(ratio.numerator, ratio.denominator) > 10000:
+        raise ValueError(f"Unreasonable resampling ratio: {original_dt} -> {target_dt}")
+    if ratio == 1:
+        return accel.astype(np.float32)
+    return resample_poly(accel, up=ratio.numerator, down=ratio.denominator).astype(np.float32)
+
+
+def read_and_cache_motions(data_root, output_root, target_dt, max_records=None):
+    motion_base = data_root / "GroundMotions" / "MirandaGroundMotions"
+    metadata = motion_base / "GroundMotionInfo"
+    names = read_strings_txt(metadata / "GMFileNames.txt")
+    counts = read_numbers_txt(metadata / "GMNumPoints.txt", int)
+    time_steps = read_numbers_txt(metadata / "GMtimeSteps.txt", float)
+    if not (len(names) == len(counts) == len(time_steps)):
+        raise ValueError("Miranda metadata has mismatched list lengths")
+    if max_records is not None:
+        names, counts, time_steps = (
+            names[:max_records], counts[:max_records], time_steps[:max_records]
+        )
+
+    motion_dir = output_root / "motions"
+    motion_dir.mkdir(parents=True, exist_ok=True)
+    records = []
+    for index, (name, count, dt) in enumerate(zip(names, counts, time_steps), start=1):
+        raw_path = motion_base / "Histories" / name
+        accel = np.loadtxt(raw_path, dtype=np.float64).reshape(-1)
+        if len(accel) != count:
+            raise ValueError(f"GM{index}: expected {count} points, found {len(accel)}")
+        if not np.all(np.isfinite(accel)) or dt <= 0:
+            raise ValueError(f"GM{index}: invalid acceleration or time step")
+        processed = resample_acceleration(accel, dt, target_dt)
+        record_id = f"{SOURCE}-GM{index}"
+        cached_file = motion_dir / f"{record_id}.npy"
+        np.save(cached_file, processed, allow_pickle=False)
+        try:
+            motion_path = cached_file.relative_to(PROJECT_ROOT).as_posix()
+        except ValueError:
+            motion_path = str(cached_file.resolve())
+        records.append({
+            "source_id": SOURCE,
+            "record_index": index,
+            "record_id": record_id,
+            "source_filename": name,
+            "motion_path": motion_path,
+            "original_dt_s": float(dt),
+            "processed_dt_s": float(target_dt),
+            "n_original": int(len(accel)),
+            "n_processed": int(len(processed)),
+            "pga_original_g": float(np.max(np.abs(accel))),
+        })
+    return records
+
+
+def max_idr_by_motion(path, n_stories, expected_indices):
+    """Read all 240 columns by GM header, then take maximum across stories."""
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        labels = next(csv.reader(f))
+    gm_indices = []
+    for label in labels:
+        match = re.fullmatch(r"GM(\d+)", label.strip(), flags=re.IGNORECASE)
+        if not match:
+            raise ValueError(f"Unexpected response column '{label}' in {path}")
+        gm_indices.append(int(match.group(1)))
+    if len(gm_indices) != len(set(gm_indices)) or not expected_indices.issubset(gm_indices):
+        raise ValueError(f"Response headers are incomplete or repeated: {path}")
+
+    matrix = np.loadtxt(path, delimiter=",", skiprows=1, ndmin=2)
+    if matrix.shape != (n_stories, len(gm_indices)):
+        raise ValueError(
+            f"Shape mismatch: {path} has {matrix.shape}, expected "
+            f"({n_stories}, {len(gm_indices)})"
+        )
+    if not np.all(np.isfinite(matrix)):
+        raise ValueError(f"Missing or nonfinite drift value in {path}")
+    values = np.max(np.abs(matrix), axis=0)
+    return dict(zip(gm_indices, values.astype(float)))
+
+
+def split_records(records, seed):
+    """A ground motion appears in exactly one of train/dev/test."""
+    ordered = list(records)
+    random.Random(seed).shuffle(ordered)
+    n = len(ordered)
+    a, b = int(0.6 * n), int(0.8 * n)
+    if min(a, b - a, n - b) == 0:
+        raise ValueError("Need at least five records to produce nonempty train/dev/test splits")
+    return {
+        "train": ordered[:a],
+        "dev": ordered[a:b],
+        "test": ordered[b:],
+    }
+
+
+def write_csv(path, rows, columns):
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def build(args):
+    raw_root = locate_raw_data(resolve_path(args.raw_dir))
+    output_root = resolve_path(args.output_dir)
+    output_root.mkdir(parents=True, exist_ok=True)
+
+    names = feature_names(args.max_stories)
+    buildings = read_buildings(raw_root, args.max_buildings, args.max_stories)
+    records = read_and_cache_motions(
+        raw_root, output_root, args.target_dt, args.max_records
+    )
+    record_splits = split_records(records, args.seed)
+    split_by_record_id = {
+        rec["record_id"]: split
+        for split, split_records_list in record_splits.items()
+        for rec in split_records_list
+    }
+
+    # Calculate standardization parameters on TRAINING BUILDINGS only.
+    # For the record-holdout split used here, every building is in training.
+    train_building_ids = {b["building_id"] for b in buildings}
+    train_features = np.stack(
+        [b["struct_raw"] for b in buildings if b["building_id"] in train_building_ids]
+    )
+    mean = train_features.mean(axis=0)
+    std = train_features.std(axis=0)
+    # Keep categorical one-hot indicators as 0/1, instead of standardizing.
+    n_numeric = 1 + args.max_stories + 2
+    constant_features = [names[i] for i, x in enumerate(std[:n_numeric]) if x < 1e-12]
+    std[std < 1e-12] = 1.0
+    mean[n_numeric:] = 0.0
+    std[n_numeric:] = 1.0
+
+    samples = {key: [] for key in ("train", "dev", "test")}
+    wanted_indices = {r["record_index"] for r in records}
+    for num, building in enumerate(buildings, start=1):
+        numeric_id = building["original_building_id"]
+        drift_path = (
+            raw_root / "StructuralResponses" / "EDPsUnder240GMs" /
+            "PeakStoryDrift" / f"Building_{numeric_id}_PSDR.csv"
+        )
+        peak_drift = max_idr_by_motion(
+            drift_path, building["n_stories"], wanted_indices
+        )
+        struct = ((building["struct_raw"] - mean) / std).astype(np.float32)
+        for record in records:
+            record_id = record["record_id"]
+            drift = float(peak_drift[record["record_index"]])
+            if drift < 0:
+                raise ValueError(f"Negative max IDR for {building['building_id']}, {record_id}")
+            samples[split_by_record_id[record_id]].append({
+                "source_id": SOURCE,
+                "building_id": building["building_id"],
+                "record_id": record_id,
+                "motion_path": record["motion_path"],
+                "struct": struct.copy(),
+                "drift": drift,  # IDR ratio; e.g., 0.02 = 2%
+            })
+        if num % 100 == 0 or num == len(buildings):
+            print(f"Read peak IDR for {num}/{len(buildings)} buildings")
+
+    for split, cases in samples.items():
+        with (output_root / f"{split}.pkl").open("wb") as f:
+            pickle.dump(cases, f, protocol=pickle.HIGHEST_PROTOCOL)
+
+    write_csv(
+        output_root / "buildings.csv", [building["template_row"] for building in buildings],
+        TEMPLATE_COLUMNS,
+    )
+    write_csv(
+        output_root / "records.csv", records,
+        ["source_id", "record_index", "record_id", "source_filename", "motion_path",
+         "original_dt_s", "processed_dt_s", "n_original", "n_processed", "pga_original_g"],
+    )
+    normalizer = {
+        "max_stories": args.max_stories,
+        "feature_names": list(names), "mean": mean.tolist(),
+        "std": std.tolist(), "constant_features": constant_features,
+        "one_hot_categories": {
+            "Material": list(MATERIAL_OPTIONS), "Type of LFRS": list(LFRS_OPTIONS)
+        },
+        "normalization_population": "training buildings only",
+    }
+    (output_root / "normalization.json").write_text(
+        json.dumps(normalizer, indent=2), encoding="utf-8"
+    )
+    manifest = {
+        "source_id": SOURCE,
+        "raw_folder": str(raw_root),
+        "n_buildings": len(buildings),
+        "n_records": len(records),
+        "n_samples": sum(len(cases) for cases in samples.values()),
+        "num_struct_features": len(names),
+        "building_template_columns": list(TEMPLATE_COLUMNS),
+        "target": "max absolute peak interstory drift ratio across stories (unitless)",
+        "ground_motion_units": "g (confirm against Guan source documentation)",
+        "time_step_s": args.target_dt,
+        "split_seed": args.seed,
+        "split_unit": "Miranda ground-motion record (held out across all buildings)",
+        "splits": {
+            key: {"records": len(record_splits[key]), "cases": len(samples[key])}
+            for key in samples
+        },
+        "note": "Site-specific Guan response subset is intentionally not included.",
+    }
+    (output_root / "manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
+    print(json.dumps(manifest, indent=2))
 
 
 if __name__ == "__main__":
-    os.makedirs("data/processed", exist_ok=True)
-    splits = split_by_record(load_raw_samples())
-    for name, samples in splits.items():
-        with open(f"data/processed/{name}.pkl", "wb") as f:
-            pickle.dump(samples, f)
-        print(f"{name}: {len(samples)} samples")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raw-dir", default="data/raw/Guan")
+    parser.add_argument("--output-dir", default="data/processed/Guan")
+    parser.add_argument("--target-dt", type=float, default=0.02,
+                        help="Common acceleration sampling interval in seconds")
+    parser.add_argument("--seed", type=int, default=230)
+    parser.add_argument("--max-stories", type=int, default=30,
+                        help="Fixed length for the template story-height vector")
+    parser.add_argument("--max-buildings", type=int, default=None,
+                        help="Optional small test run")
+    parser.add_argument("--max-records", type=int, default=None,
+                        help="Optional small test run")
+    args = parser.parse_args()
+    if args.target_dt <= 0:
+        parser.error("--target-dt must be positive")
+    if args.max_buildings is not None and args.max_buildings < 1:
+        parser.error("--max-buildings must be at least 1")
+    if args.max_records is not None and args.max_records < 5:
+        parser.error("--max-records must be at least 5")
+    if args.max_stories < 1:
+        parser.error("--max-stories must be at least 1")
+    build(args)
