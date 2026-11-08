@@ -1,3 +1,5 @@
+# actual neural-network architecture
+
 import tensorflow as tf
 
 from model.data_loader import PAD_VALUE

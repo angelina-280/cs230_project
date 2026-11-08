@@ -1,3 +1,5 @@
+# training configuration and model fitting
+
 import argparse
 import logging
 import os

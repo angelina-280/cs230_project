@@ -1,3 +1,5 @@
+# input shapes, batching, and preprocessing
+
 import os
 import pickle
 
