@@ -5,6 +5,7 @@
     "hidden_dim": 64,
     "num_layers": 1,
     "dropout": 0.0,
-    "num_struct_features": 5,
-    "use_dummy_data": true 
+    "num_struct_features": 39,
+    "use_dummy_data": false,
+    "data_dir": "data/processed/Guan"
 }
