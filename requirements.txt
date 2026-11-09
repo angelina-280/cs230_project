@@ -7,6 +7,6 @@ matplotlib
 tqdm
 tensorboard
 h5py
-openseespy       # generate our own NLRHA data if needed
-obspy            # (optional) reading seismic record formats
-ipykernel        # lets Jupyter notebooks use the venv
+openseespy # to generate our own NLRHA data if needed
+obspy # (optional) reading seismic record formats
+ipykernel # lets Jupyter notebooks use the venv

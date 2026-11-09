@@ -14,8 +14,7 @@ Required source files:
 Output files:
     data/processed/Guan/{train,dev,test}.pkl
     data/processed/Guan/motions/Guan-GM1.npy ...
-    data/processed/Guan/buildings.csv  (six exact columns following our Excel template)
-    data/processed/Guan/buildings_extended.csv
+    data/processed/Guan/buildings.csv
     data/processed/Guan/records.csv
     data/processed/Guan/{normalization,manifest}.json
 
@@ -44,7 +43,12 @@ from scipy.signal import resample_poly
 PROJECT_ROOT = Path(__file__).resolve().parent
 SOURCE = "Guan"
 
-# These are the six columns from the supplied Excel template, verbatim.
+# Exclude specific building vs GM combinations from model training (raw data still preserved for future investigation)
+EXCLUDED_CASES = {
+    ("Guan-885", "Guan-GM71"): "Extreme first-story drift; possible collapse response" # Guan-885 under GM71 reaches 37.70% IDR, exceeding the 10% collapse threshold used in Guan's nonlinear analysis
+}
+
+# 6 building params (column header names in our Excel template)
 TEMPLATE_COLUMNS = (
     "Identifier",
     "Material",
@@ -58,11 +62,26 @@ LFRS_OPTIONS = ("MRF", "Shear Wall", "Braced Frames")
 
 
 def feature_names(max_stories):
+    """
+    - Define the structural feature vector used as the model's building params input
+    - Features: 
+        - Material type
+        - Number of stories
+        - Individual story heights
+        - Bay dimensions in x and y directions
+        - Lateral force-resisting system type (LFRS)
+    
+    - Guan contains buildings ranging from 1 to 19 stories. Say 30 to accommodate taller buildings from future datasets while maintaining a consistent structural input dimension
+    - For max_stories = 30, the vector contains 39 features:
+    3 material indicators + 1 story count + 30 story heights + 2 bay sizes + 3 LFRS indicators = 39
+    
+    Material and LFRS are one-hot encoded to support future datasets containing concrete/timber and shear walls/braced frames
+    """
     return (
-        ("n_stories",)
+        tuple(f"material_{name.lower()}" for name in MATERIAL_OPTIONS)
+        + ("n_stories",)
         + tuple(f"story_height_{i:02d}_ft" for i in range(1, max_stories + 1))
         + ("bay_size_x_ft", "bay_size_y_ft")
-        + tuple(f"material_{name.lower()}" for name in MATERIAL_OPTIONS)
         + tuple(f"lfrs_{name.lower().replace(' ', '_')}" for name in LFRS_OPTIONS)
     )
 
@@ -103,7 +122,13 @@ def read_single_csv_row(path):
 
 
 def read_buildings(data_root, max_buildings=None, max_stories=30):
-    """Read exact template metadata and numeric LSTM encodings from raw data."""
+    """
+    - Extract building geometry and structural properties from Guan's design files
+    - Each building receives a source-specific ID (e.g., Guan-0 for building 0) to prevent
+    identifier conflicts when combining Guan with other datasets such as GMC.
+    
+    - Story heights are reconstructed using the first-story height and the typ story height provided in Geometry.csv
+    """
     with (data_root / "AllBuildingID.csv").open(newline="", encoding="utf-8-sig") as f:
         ids = [int(float(row[0])) for row in list(csv.reader(f))[1:] if row]
     if len(ids) != len(set(ids)):
@@ -148,11 +173,16 @@ def read_buildings(data_root, max_buildings=None, max_stories=30):
             "Type of LFRS": "MRF",
         }
         padded_heights = story_heights + [0.0] * (max_stories - n_stories)
-        # One-hot categories follow the Excel template's options. All Guan
-        # cases are Steel/MRF, but the encoding extends to future sources.
+        """
+        - Pad story height vectors with 0s so all buildings have the same number of structural features, regardless of their actual story count
+        - The n_stories feature distinguishes actual stories from padded entries
+        - All Guan cases are Steel/MRF, but the encoding extends to future sources.
+        """
         values = (
-            [n_stories] + padded_heights + [bay_x, bay_y]
-            + [float(option == "Steel") for option in MATERIAL_OPTIONS]
+            [float(option == "Steel") for option in MATERIAL_OPTIONS]
+            + [n_stories]
+            + padded_heights
+            + [bay_x, bay_y]
             + [float(option == "MRF") for option in LFRS_OPTIONS]
         )
         physical = np.asarray(values, dtype=np.float64)
@@ -164,7 +194,11 @@ def read_buildings(data_root, max_buildings=None, max_stories=30):
 
 
 def resample_acceleration(accel, original_dt, target_dt):
-    """Resample to a common physical time step with an anti-aliasing FIR filter."""
+    """
+    - GM records may have different sampling intervals
+    - Resample all acceleration histories to a common time step so the LSTM receives sequences with consistent physical time resolution
+    - Polyphase resampling includes anti-aliasing filtering to reduce distortion when the sampling frequency is decreased
+    """
     ratio = Fraction(str(original_dt)) / Fraction(str(target_dt))
     if max(ratio.numerator, ratio.denominator) > 10000:
         raise ValueError(f"Unreasonable resampling ratio: {original_dt} -> {target_dt}")
@@ -174,6 +208,12 @@ def resample_acceleration(accel, original_dt, target_dt):
 
 
 def read_and_cache_motions(data_root, output_root, target_dt, max_records=None):
+    """
+    - Read the GM metadata and corresponding acceleration histories
+    - Verify the number of acceleration points and original time step for each record before resampling
+    - Save processed motions as individual .npy files to avoid repeatedly reading and resampling the raw files during model training
+    - Assign source-specific identifiers (Guan-GM1, Guan-GM2, etc.) so records remain distinguishable when additional datasets are introduced.
+    """
     motion_base = data_root / "GroundMotions" / "MirandaGroundMotions"
     metadata = motion_base / "GroundMotionInfo"
     names = read_strings_txt(metadata / "GMFileNames.txt")
@@ -220,7 +260,12 @@ def read_and_cache_motions(data_root, output_root, target_dt, max_records=None):
 
 
 def max_idr_by_motion(path, n_stories, expected_indices):
-    """Read all 240 columns by GM header, then take maximum across stories."""
+    """
+    - Extract the target maximum interstory drift ratio (IDR) for each pair of building and its GM
+    - The response CSV contains peak story drift values for each story under each GM
+    - Take the max abs value across stories to obtain one governing IDR for each GM
+    - Each resulting IDR becomes the ground truth label y used to train and evaluate the model's predicted IDR (yhat)
+    """
     with path.open(newline="", encoding="utf-8-sig") as f:
         labels = next(csv.reader(f))
     gm_indices = []
@@ -245,7 +290,12 @@ def max_idr_by_motion(path, n_stories, expected_indices):
 
 
 def split_records(records, seed):
-    """A ground motion appears in exactly one of train/dev/test."""
+    """
+    - Split the dataset by GM record rather than by individual building vs GM pairs (aka a GM appears in exactly one of train/dev/test)
+    - All responses associated with a given GM must belong to the same split to prevent that motion from appearing in both training and evaluation datasets
+    - Use a reproducible 60/20/20 train/dev/test split with a fixed seed
+    - Buildings may appear in all 3 splits because the objective is to evaluate generalization to previously unseen GMs
+    """
     ordered = list(records)
     random.Random(seed).shuffle(ordered)
     n = len(ordered)
@@ -283,22 +333,55 @@ def build(args):
         for rec in split_records_list
     }
 
-    # Calculate standardization parameters on TRAINING BUILDINGS only.
-    # For the record-holdout split used here, every building is in training.
+
+    """
+    TRAINING
+    - Standardize continuous structural features using the training population's mean and standard deviation.
+    - Because the dataset is split by GM record, every building appears in training. Therefore, norm statistics are currently calc'ed using all Guan buildings.
+    - If future experiments hold out entire buildings, the norm statistics must be recalc'ed using training buildings only
+    """
     train_building_ids = {b["building_id"] for b in buildings}
     train_features = np.stack(
         [b["struct_raw"] for b in buildings if b["building_id"] in train_building_ids]
     )
     mean = train_features.mean(axis=0)
     std = train_features.std(axis=0)
-    # Keep categorical one-hot indicators as 0/1, instead of standardizing.
-    n_numeric = 1 + args.max_stories + 2
-    constant_features = [names[i] for i, x in enumerate(std[:n_numeric]) if x < 1e-12]
-    std[std < 1e-12] = 1.0
-    mean[n_numeric:] = 0.0
-    std[n_numeric:] = 1.0
 
+    """
+    - Preserve one-hot categorical features as binary indicators (0 or 1)
+    - Note: Guan contains only steel MRFs, so material and LFRS do not vary within this dataset and can't independently explain differences in IDR until other struc systems are added
+    """
+    numeric_start = len(MATERIAL_OPTIONS)
+    numeric_end = numeric_start + 1 + args.max_stories + 2
+    # Identify constant numerical features
+    constant_features = [
+        names[i]
+        for i in range(numeric_start, numeric_end)
+        if std[i] < 1e-12
+    ]
+    # Prevent division by zero when standardizing constant features
+    std[std < 1e-12] = 1.0
+    # Preserve categorical indicators as 0/1 instead of standardizing
+    mean[:numeric_start] = 0.0
+    std[:numeric_start] = 1.0
+    mean[numeric_end:] = 0.0
+    std[numeric_end:] = 1.0
+
+
+    """
+    - Construct 1 supervised learning sample for each building vs GM combo
+    - Each sample contains:
+      1. Building identifier
+      2. GM record identifier
+      3. Path to the processed acceleration history
+      4. Normalized structural feature vector
+      5. Ground truth maximum IDR
+    - Inputs (X): GM acceleration history and structural parameters
+    - Ground truth target output (y): Maximum IDR from Guan's structural responses
+    - Model prediction output (yhat): Maximum IDR predicted by the trained LSTM
+    """
     samples = {key: [] for key in ("train", "dev", "test")}
+    excluded_cases = []
     wanted_indices = {r["record_index"] for r in records}
     for num, building in enumerate(buildings, start=1):
         numeric_id = building["original_building_id"]
@@ -309,9 +392,18 @@ def build(args):
         peak_drift = max_idr_by_motion(
             drift_path, building["n_stories"], wanted_indices
         )
-        struct = ((building["struct_raw"] - mean) / std).astype(np.float32)
+        struct = ((building["struct_raw"] - mean) / std).astype(np.float32) # Apply previously calc'ed norm statistics to the building's structural feature vector before storing it as model input
         for record in records:
             record_id = record["record_id"]
+            # Skip explicitly excluded building vs GM combos. All other records for this building remain in the dataset
+            case_id = (building["building_id"], record_id)
+            if case_id in EXCLUDED_CASES:
+                excluded_cases.append({
+                    "building_id": building["building_id"],
+                    "record_id": record_id,
+                    "reason": EXCLUDED_CASES[case_id]
+                })
+                continue
             drift = float(peak_drift[record["record_index"]])
             if drift < 0:
                 raise ValueError(f"Negative max IDR for {building['building_id']}, {record_id}")
@@ -326,10 +418,20 @@ def build(args):
         if num % 100 == 0 or num == len(buildings):
             print(f"Read peak IDR for {num}/{len(buildings)} buildings")
 
+    """
+    - Save training, development, and testing samples as separate pickle files
+    - Each file contains sample metadata, structural feature vectors, target IDRs, and references to the processed GM histories
+    - These files are loaded by model/data_loader.py during training and eval
+    """
     for split, cases in samples.items():
         with (output_root / f"{split}.pkl").open("wb") as f:
             pickle.dump(cases, f, protocol=pickle.HIGHEST_PROTOCOL)
 
+    """
+    - Export building metadata and GM info as CSV files for inspection, quality control, and comparison across data sources
+    - buildings.csv follows our premade Excel template
+    - records.csv stores GM identifiers, time steps, durations, and PGA values
+    """
     write_csv(
         output_root / "buildings.csv", [building["template_row"] for building in buildings],
         TEMPLATE_COLUMNS,
@@ -339,6 +441,10 @@ def build(args):
         ["source_id", "record_index", "record_id", "source_filename", "motion_path",
          "original_dt_s", "processed_dt_s", "n_original", "n_processed", "pga_original_g"],
     )
+
+    """
+    - Save norma statistics and feature names so future inference uses the same structural feature definitions and scaling as training
+    """
     normalizer = {
         "max_stories": args.max_stories,
         "feature_names": list(names), "mean": mean.tolist(),
@@ -351,9 +457,15 @@ def build(args):
     (output_root / "normalization.json").write_text(
         json.dumps(normalizer, indent=2), encoding="utf-8"
     )
+    """
+    - Create a dataset manifest documenting the source, dataset dimensions, preprocessing settings, target definition, and train/dev/test splits
+    - This info supports reproducibility and helps identify inconsistencies when incorporating add'l datasets
+    """
     manifest = {
         "source_id": SOURCE,
         "raw_folder": str(raw_root),
+        "n_excluded_cases": len(excluded_cases),
+        "excluded_cases": excluded_cases,
         "n_buildings": len(buildings),
         "n_records": len(records),
         "n_samples": sum(len(cases) for cases in samples.values()),
@@ -377,6 +489,11 @@ def build(args):
 
 
 if __name__ == "__main__":
+    """
+    - Default settings process the complete Guan dataset
+    - Optional limits allow smaller test runs to verify functionality before processing all buildings and records:
+        e.g., (in terminal) python build_dataset.py --max-buildings 10 --max-records 20
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-dir", default="data/raw/Guan")
     parser.add_argument("--output-dir", default="data/processed/Guan")
