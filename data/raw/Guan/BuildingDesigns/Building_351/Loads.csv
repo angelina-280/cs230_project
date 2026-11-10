@@ -1,0 +1,6 @@
+floor weight,floor dead load,floor live load,beam dead load,beam live load,leaning column dead load,leaning column live load
+1125.0,50,50,750.0,750.0,562.5,562.5
+1125.0,50,50,750.0,750.0,562.5,562.5
+1125.0,50,50,750.0,750.0,562.5,562.5
+1125.0,50,50,750.0,750.0,562.5,562.5
+450.0,20.0,50,300.0,300.0,225.0,562.5

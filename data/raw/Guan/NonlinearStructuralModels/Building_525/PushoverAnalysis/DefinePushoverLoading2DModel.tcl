@@ -1,0 +1,37 @@
+# Define pushover loading
+
+
+pattern	Plain	200	Linear	{
+
+# Pushover pattern
+# Level2
+load	1211	0.078	0	0;
+load	2211	0.078	0	0;
+load	3211	0.078	0	0;
+load	4211	0.078	0	0;
+
+# Level3
+load	1311	0.137	0	0;
+load	2311	0.137	0	0;
+load	3311	0.137	0	0;
+load	4311	0.137	0	0;
+
+# Level4
+load	1411	0.204	0	0;
+load	2411	0.204	0	0;
+load	3411	0.204	0	0;
+load	4411	0.204	0	0;
+
+# Level5
+load	1511	0.278	0	0;
+load	2511	0.278	0	0;
+load	3511	0.278	0	0;
+load	4511	0.278	0	0;
+
+# Level6
+load	1611	0.303	0	0;
+load	2611	0.303	0	0;
+load	3611	0.303	0	0;
+load	4611	0.303	0	0;
+
+}
