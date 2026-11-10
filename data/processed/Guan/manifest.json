@@ -1,0 +1,44 @@
+{
+  "source_id": "Guan",
+  "raw_folder": "/Users/Angelina/Documents/GitHub/cs230_project/cs230_project/data/raw/Guan",
+  "n_excluded_cases": 1,
+  "excluded_cases": [
+    {
+      "building_id": "Guan-885",
+      "record_id": "Guan-GM71",
+      "reason": "Extreme first-story drift; possible collapse response"
+    }
+  ],
+  "n_buildings": 621,
+  "n_records": 240,
+  "n_samples": 149039,
+  "num_struct_features": 39,
+  "building_template_columns": [
+    "Identifier",
+    "Material",
+    "Story Heights - ft",
+    "Bay Size (x) - ft",
+    "Bay Size (y) - ft",
+    "Type of LFRS"
+  ],
+  "target": "max absolute peak interstory drift ratio across stories (unitless)",
+  "ground_motion_units": "g (confirm against Guan source documentation)",
+  "time_step_s": 0.02,
+  "split_seed": 230,
+  "split_unit": "Miranda ground-motion record (held out across all buildings)",
+  "splits": {
+    "train": {
+      "records": 144,
+      "cases": 89423
+    },
+    "dev": {
+      "records": 48,
+      "cases": 29808
+    },
+    "test": {
+      "records": 48,
+      "cases": 29808
+    }
+  },
+  "note": "Site-specific Guan response subset is intentionally not included."
+}
