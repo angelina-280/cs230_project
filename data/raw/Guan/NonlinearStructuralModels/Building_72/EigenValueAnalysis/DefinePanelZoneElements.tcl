@@ -1,0 +1,8 @@
+# This file will be used to define elements in panel zones 
+
+# Procedure used to produce panel zone elements:
+# Level2 
+elemPanelZone2D	800121	1201	$Es	$PDeltaTransf	$LinearTransf;  
+elemPanelZone2D	800221	2201	$Es	$PDeltaTransf	$LinearTransf;  
+
+puts "Panel zone elements defined"

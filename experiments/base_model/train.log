@@ -1,0 +1,31 @@
+2026-11-07 14:11:47,957:INFO: GPUs: []
+2026-11-07 14:11:48,053:INFO: Epoch 1/10
+2026-11-07 14:11:51,695:INFO: train loss 1.2310 | dev loss 0.2665, mae 0.4334, governing_acc 0.0000, top3_acc 0.0000, spearman -0.1061
+2026-11-07 14:11:51,726:INFO: Epoch 2/10
+2026-11-07 14:11:54,193:INFO: train loss 0.3631 | dev loss 0.2500, mae 0.4297, governing_acc 0.0000, top3_acc 0.0000, spearman -0.1997
+2026-11-07 14:11:54,217:INFO: Epoch 3/10
+2026-11-07 14:11:56,712:INFO: train loss 0.3059 | dev loss 0.3278, mae 0.4818, governing_acc 0.0000, top3_acc 0.0000, spearman -0.1915
+2026-11-07 14:11:56,732:INFO: Epoch 4/10
+2026-11-07 14:11:59,156:INFO: train loss 0.3091 | dev loss 0.2776, mae 0.4529, governing_acc 0.0000, top3_acc 0.3333, spearman -0.1891
+2026-11-07 14:11:59,169:INFO: Epoch 5/10
+2026-11-07 14:12:01,678:INFO: train loss 0.3001 | dev loss 0.2428, mae 0.4284, governing_acc 0.0000, top3_acc 0.3333, spearman -0.1220
+2026-11-07 14:12:01,699:INFO: Epoch 6/10
+2026-11-07 14:12:04,136:INFO: train loss 0.3011 | dev loss 0.2630, mae 0.4440, governing_acc 0.0000, top3_acc 0.3333, spearman -0.1594
+2026-11-07 14:12:04,147:INFO: Epoch 7/10
+2026-11-07 14:12:06,623:INFO: train loss 0.2958 | dev loss 0.3013, mae 0.4670, governing_acc 0.0000, top3_acc 0.3333, spearman -0.1564
+2026-11-07 14:12:06,635:INFO: Epoch 8/10
+2026-11-07 14:12:09,101:INFO: train loss 0.2930 | dev loss 0.2871, mae 0.4588, governing_acc 0.0000, top3_acc 0.3333, spearman -0.1346
+2026-11-07 14:12:09,112:INFO: Epoch 9/10
+2026-11-07 14:12:11,531:INFO: train loss 0.2945 | dev loss 0.2537, mae 0.4380, governing_acc 0.0000, top3_acc 0.3333, spearman -0.1098
+2026-11-07 14:12:11,542:INFO: Epoch 10/10
+2026-11-07 14:12:14,004:INFO: train loss 0.3037 | dev loss 0.2807, mae 0.4550, governing_acc 0.0000, top3_acc 0.3333, spearman -0.1147
+2026-11-10 19:35:04,484:INFO: GPUs: []
+2026-11-10 19:35:05,139:INFO: Epoch 1/10
+2026-11-10 20:41:34,132:INFO: train loss 0.0023 | dev loss 0.0045, mae 0.0468, governing_acc 0.0918, top3_acc 0.3414, spearman 0.1702
+2026-11-10 20:41:34,200:INFO: Epoch 2/10
+2026-11-10 21:46:33,410:INFO: train loss 0.0001 | dev loss 0.0004, mae 0.0153, governing_acc 0.0918, top3_acc 0.3414, spearman 0.1696
+2026-11-10 21:46:33,452:INFO: Epoch 3/10
+2026-11-10 22:52:25,076:INFO: train loss 0.0001 | dev loss 0.0001, mae 0.0072, governing_acc 0.0918, top3_acc 0.3414, spearman 0.1546
+2026-11-10 22:52:25,118:INFO: Epoch 4/10
+2026-11-10 23:57:46,571:INFO: train loss 0.0000 | dev loss 0.0001, mae 0.0091, governing_acc 0.0918, top3_acc 0.1224, spearman 0.1648
+2026-11-10 23:57:46,593:INFO: Epoch 5/10

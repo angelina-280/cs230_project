@@ -1,0 +1,12 @@
+# This file will be used to define springs in panel zone 
+
+# Procedure command:
+# rotPanelZone2D	eleID	nodeR	nodeC	E	Fy	dc	bf_c	tf_c	tp	db	Ry	as
+
+# Level2
+rotPanelZone2D	912100	1203	1204	$Es	$Fy	14.70	14.70	1.03	0.65	21.40	1.1	0.03; 
+rotPanelZone2D	922100	2203	2204	$Es	$Fy	14.70	14.70	1.03	1.90	21.40	1.1	0.03; 
+rotPanelZone2D	932100	3203	3204	$Es	$Fy	14.70	14.70	1.03	1.90	21.40	1.1	0.03; 
+rotPanelZone2D	942100	4203	4204	$Es	$Fy	14.70	14.70	1.03	0.65	21.40	1.1	0.03; 
+
+puts "Panel zone springs defined"

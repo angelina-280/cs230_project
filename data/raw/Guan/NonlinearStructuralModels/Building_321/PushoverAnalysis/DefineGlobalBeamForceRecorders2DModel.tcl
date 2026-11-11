@@ -1,0 +1,11 @@
+# Define global beam force recorders
+
+
+cd	$baseDir/$dataDir/GlobalBeamForces
+
+# X-Direction beam element global force recorders
+recorder	Element	-file	GlobalXBeamForcesLevel2.out	-time	-ele	2121221	2221321	2321421	force
+recorder	Element	-file	GlobalXBeamForcesLevel3.out	-time	-ele	2131231	2231331	2331431	force
+recorder	Element	-file	GlobalXBeamForcesLevel4.out	-time	-ele	2141241	2241341	2341441	force
+recorder	Element	-file	GlobalXBeamForcesLevel5.out	-time	-ele	2151251	2251351	2351451	force
+recorder	Element	-file	GlobalXBeamForcesLevel6.out	-time	-ele	2161261	2261361	2361461	force

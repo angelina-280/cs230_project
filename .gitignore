@@ -5,14 +5,14 @@ __pycache__/
 *.pyc
 
 # Data (too large for GitHub)
-data/
+# data/
 
 # Experiment outputs (keep params.json, ignore weights/logs)
-experiments/**/*.keras
-experiments/**/*.h5
-experiments/**/*.log
-experiments/**/metrics_*.json
-runs/
+# experiments/**/*.keras
+# experiments/**/*.h5
+# experiments/**/*.log
+# experiments/**/metrics_*.json
+# runs/
 
 # Jupyter notebooks
 .ipynb_checkpoints/
