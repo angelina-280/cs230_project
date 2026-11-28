@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Define pushover loading
 
 
@@ -8,4 +9,16 @@ pattern	Plain	200	Linear	{
 load	1211	1.000	0	0;
 load	2211	1.000	0	0;
 
+=======
+# Define pushover loading
+
+
+pattern	Plain	200	Linear	{
+
+# Pushover pattern
+# Level2
+load	1211	1.000	0	0;
+load	2211	1.000	0	0;
+
+>>>>>>> 10774c617d568acfdc97dd6407c1920845e4eb31
 }

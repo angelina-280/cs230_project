@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # This file will be used to define column hinge material models
 
 
@@ -27,4 +28,35 @@ CreateIMKMaterial	$ColumnHingeMaterialStory1Pier2Tag	$ColumnHingeMaterialStory1P
 
 
 
+=======
+# This file will be used to define column hinge material models
+
+
+# Story1Pier1
+set	ColumnHingeMaterialStory1Pier1Tag	60001;
+set	ColumnHingeMaterialStory1Pier1K0	3033846.1538;
+set	ColumnHingeMaterialStory1Pier1As	0.0101;
+set	ColumnHingeMaterialStory1Pier1My	39008.0000;
+set	ColumnHingeMaterialStory1Pier1Lambda	11.9311;
+set	ColumnHingeMaterialStory1Pier1ThetaP	0.0634;
+set	ColumnHingeMaterialStory1Pier1ThetaPc	0.8063;
+set	ColumnHingeMaterialStory1Pier1Residual	0.4000;
+set	ColumnHingeMaterialStory1Pier1ThetaU	0.4000;
+CreateIMKMaterial	$ColumnHingeMaterialStory1Pier1Tag	$ColumnHingeMaterialStory1Pier1K0	$n	$ColumnHingeMaterialStory1Pier1As	$ColumnHingeMaterialStory1Pier1My	$ColumnHingeMaterialStory1Pier1Lambda	$ColumnHingeMaterialStory1Pier1ThetaP	$ColumnHingeMaterialStory1Pier1ThetaPc	$ColumnHingeMaterialStory1Pier1Residual	$ColumnHingeMaterialStory1Pier1ThetaU;
+
+# Story1Pier2
+set	ColumnHingeMaterialStory1Pier2Tag	60002;
+set	ColumnHingeMaterialStory1Pier2K0	3033846.1538;
+set	ColumnHingeMaterialStory1Pier2As	0.0101;
+set	ColumnHingeMaterialStory1Pier2My	39008.0000;
+set	ColumnHingeMaterialStory1Pier2Lambda	11.9311;
+set	ColumnHingeMaterialStory1Pier2ThetaP	0.0634;
+set	ColumnHingeMaterialStory1Pier2ThetaPc	0.8063;
+set	ColumnHingeMaterialStory1Pier2Residual	0.4000;
+set	ColumnHingeMaterialStory1Pier2ThetaU	0.4000;
+CreateIMKMaterial	$ColumnHingeMaterialStory1Pier2Tag	$ColumnHingeMaterialStory1Pier2K0	$n	$ColumnHingeMaterialStory1Pier2As	$ColumnHingeMaterialStory1Pier2My	$ColumnHingeMaterialStory1Pier2Lambda	$ColumnHingeMaterialStory1Pier2ThetaP	$ColumnHingeMaterialStory1Pier2ThetaPc	$ColumnHingeMaterialStory1Pier2Residual	$ColumnHingeMaterialStory1Pier2ThetaU;
+
+
+
+>>>>>>> 10774c617d568acfdc97dd6407c1920845e4eb31
 puts "Column hinge materials defined"

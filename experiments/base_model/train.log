@@ -19,6 +19,7 @@
 2026-11-07 14:12:11,531:INFO: train loss 0.2945 | dev loss 0.2537, mae 0.4380, governing_acc 0.0000, top3_acc 0.3333, spearman -0.1098
 2026-11-07 14:12:11,542:INFO: Epoch 10/10
 2026-11-07 14:12:14,004:INFO: train loss 0.3037 | dev loss 0.2807, mae 0.4550, governing_acc 0.0000, top3_acc 0.3333, spearman -0.1147
+<<<<<<< HEAD
 2026-11-10 19:35:04,484:INFO: GPUs: []
 2026-11-10 19:35:05,139:INFO: Epoch 1/10
 2026-11-10 20:41:34,132:INFO: train loss 0.0023 | dev loss 0.0045, mae 0.0468, governing_acc 0.0918, top3_acc 0.3414, spearman 0.1702
@@ -29,3 +30,5 @@
 2026-11-10 22:52:25,118:INFO: Epoch 4/10
 2026-11-10 23:57:46,571:INFO: train loss 0.0000 | dev loss 0.0001, mae 0.0091, governing_acc 0.0918, top3_acc 0.1224, spearman 0.1648
 2026-11-10 23:57:46,593:INFO: Epoch 5/10
+=======
+>>>>>>> 10774c617d568acfdc97dd6407c1920845e4eb31

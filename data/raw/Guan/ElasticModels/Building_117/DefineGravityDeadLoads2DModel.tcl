@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Define gravity dead loads
 
 
@@ -84,4 +85,92 @@ load	75	0	[expr -1*$LeaningColumnDeadLoadFloor5]	0;
 load	76	0	[expr -1*$LeaningColumnDeadLoadFloor6]	0; 
 
 }
+=======
+# Define gravity dead loads
+
+
+# Assign uniform beam dead load values (kip/inch)
+set	BeamDeadLoadFloor2	0.066667; 
+set	BeamDeadLoadFloor3	0.066667; 
+set	BeamDeadLoadFloor4	0.066667; 
+set	BeamDeadLoadFloor5	0.066667; 
+set	BeamDeadLoadFloor6	0.016667; 
+
+# Assign uniform beam live load values (kip/inch)
+set	BeamLiveLoadFloor2	0.041667; 
+set	BeamLiveLoadFloor3	0.041667; 
+set	BeamLiveLoadFloor4	0.041667; 
+set	BeamLiveLoadFloor5	0.041667; 
+set	BeamLiveLoadFloor6	0.016667; 
+
+# Assign point dead load values on leaning column: kip
+set	LeaningColumnDeadLoadFloor2	900.000000; 
+set	LeaningColumnDeadLoadFloor3	900.000000; 
+set	LeaningColumnDeadLoadFloor4	900.000000; 
+set	LeaningColumnDeadLoadFloor5	900.000000; 
+set	LeaningColumnDeadLoadFloor6	225.000000; 
+
+# Assign point live load values on leaning column (kip)
+set	LeaningColumnLiveLoadFloor2	562.500000; 
+set	LeaningColumnLiveLoadFloor3	562.500000; 
+set	LeaningColumnLiveLoadFloor4	562.500000; 
+set	LeaningColumnLiveLoadFloor5	562.500000; 
+set	LeaningColumnLiveLoadFloor6	562.500000; 
+
+# Assign lateral load values caused by earthquake (kip)
+set	LateralLoad	[list	16.449905	40.583776	68.828506	100.124764	33.476357];
+
+
+# Define uniform loads on beams
+# Load combinations:
+# 101 Dead load only
+# 102 Live load only
+# 103 Earthquake load only
+# 104 Gravity and earthquake (for calculation of drift)
+pattern	Plain	101	Constant	{# Level2
+eleLoad	-ele	2121221	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor2]; 
+eleLoad	-ele	2221321	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor2]; 
+eleLoad	-ele	2321421	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor2]; 
+eleLoad	-ele	2421521	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor2]; 
+eleLoad	-ele	2521621	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor2]; 
+
+# Level3
+eleLoad	-ele	2131231	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor3]; 
+eleLoad	-ele	2231331	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor3]; 
+eleLoad	-ele	2331431	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor3]; 
+eleLoad	-ele	2431531	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor3]; 
+eleLoad	-ele	2531631	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor3]; 
+
+# Level4
+eleLoad	-ele	2141241	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor4]; 
+eleLoad	-ele	2241341	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor4]; 
+eleLoad	-ele	2341441	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor4]; 
+eleLoad	-ele	2441541	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor4]; 
+eleLoad	-ele	2541641	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor4]; 
+
+# Level5
+eleLoad	-ele	2151251	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor5]; 
+eleLoad	-ele	2251351	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor5]; 
+eleLoad	-ele	2351451	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor5]; 
+eleLoad	-ele	2451551	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor5]; 
+eleLoad	-ele	2551651	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor5]; 
+
+# Level6
+eleLoad	-ele	2161261	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor6]; 
+eleLoad	-ele	2261361	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor6]; 
+eleLoad	-ele	2361461	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor6]; 
+eleLoad	-ele	2461561	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor6]; 
+eleLoad	-ele	2561661	-type	-beamUniform	[expr -1*$BeamDeadLoadFloor6]; 
+
+
+
+# Define point loads on leaning column
+load	72	0	[expr -1*$LeaningColumnDeadLoadFloor2]	0; 
+load	73	0	[expr -1*$LeaningColumnDeadLoadFloor3]	0; 
+load	74	0	[expr -1*$LeaningColumnDeadLoadFloor4]	0; 
+load	75	0	[expr -1*$LeaningColumnDeadLoadFloor5]	0; 
+load	76	0	[expr -1*$LeaningColumnDeadLoadFloor6]	0; 
+
+}
+>>>>>>> 10774c617d568acfdc97dd6407c1920845e4eb31
 # puts "Dead load defined"

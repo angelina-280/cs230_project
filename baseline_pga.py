@@ -1,7 +1,6 @@
 # baseline_pga.py  (run from ~/cs230_project)
 import json
 import numpy as np
-import re
 from scipy.stats import spearmanr
 
 from model.data_loader import load_samples, collect_pgas, group_by_building   # adjust if needed

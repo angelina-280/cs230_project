@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 floor weight,floor dead load,floor live load,beam dead load,beam live load,leaning column dead load,leaning column live load
 1125.0,50,50,750.0,750.0,562.5,562.5
 1125.0,50,50,750.0,750.0,562.5,562.5
@@ -8,3 +9,15 @@ floor weight,floor dead load,floor live load,beam dead load,beam live load,leani
 1125.0,50,50,750.0,750.0,562.5,562.5
 1125.0,50,50,750.0,750.0,562.5,562.5
 1518.75,67.5,50,1012.5,300.0,759.375,562.5
+=======
+floor weight,floor dead load,floor live load,beam dead load,beam live load,leaning column dead load,leaning column live load
+1125.0,50,50,750.0,750.0,562.5,562.5
+1125.0,50,50,750.0,750.0,562.5,562.5
+1125.0,50,50,750.0,750.0,562.5,562.5
+1125.0,50,50,750.0,750.0,562.5,562.5
+1125.0,50,50,750.0,750.0,562.5,562.5
+1125.0,50,50,750.0,750.0,562.5,562.5
+1125.0,50,50,750.0,750.0,562.5,562.5
+1125.0,50,50,750.0,750.0,562.5,562.5
+1518.75,67.5,50,1012.5,300.0,759.375,562.5
+>>>>>>> 10774c617d568acfdc97dd6407c1920845e4eb31

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Define story drift recorders
 
 
@@ -9,3 +10,16 @@ recorder	Drift	-file	$baseDir/$dataDir/StoryDrifts/Story3.out	-time	-iNode	131	-
 recorder	Drift	-file	$baseDir/$dataDir/StoryDrifts/Story4.out	-time	-iNode	141	-jNode	151	-dof	1	-perpDirn	2; 
 recorder	Drift	-file	$baseDir/$dataDir/StoryDrifts/Story5.out	-time	-iNode	151	-jNode	161	-dof	1	-perpDirn	2; 
 recorder	Drift	-file	$baseDir/$dataDir/StoryDrifts/Roof.out	-time	-iNode	111	-jNode	161	-dof	1	-perpDirn	2; 
+=======
+# Define story drift recorders
+
+
+cd	$baseDir/$dataDir/StoryDrifts
+
+recorder	Drift	-file	$baseDir/$dataDir/StoryDrifts/Story1.out	-time	-iNode	111	-jNode	121	-dof	1	-perpDirn	2; 
+recorder	Drift	-file	$baseDir/$dataDir/StoryDrifts/Story2.out	-time	-iNode	121	-jNode	131	-dof	1	-perpDirn	2; 
+recorder	Drift	-file	$baseDir/$dataDir/StoryDrifts/Story3.out	-time	-iNode	131	-jNode	141	-dof	1	-perpDirn	2; 
+recorder	Drift	-file	$baseDir/$dataDir/StoryDrifts/Story4.out	-time	-iNode	141	-jNode	151	-dof	1	-perpDirn	2; 
+recorder	Drift	-file	$baseDir/$dataDir/StoryDrifts/Story5.out	-time	-iNode	151	-jNode	161	-dof	1	-perpDirn	2; 
+recorder	Drift	-file	$baseDir/$dataDir/StoryDrifts/Roof.out	-time	-iNode	111	-jNode	161	-dof	1	-perpDirn	2; 
+>>>>>>> 10774c617d568acfdc97dd6407c1920845e4eb31
