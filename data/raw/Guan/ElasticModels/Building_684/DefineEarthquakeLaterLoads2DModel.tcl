@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Define gravity live loads
 
 
@@ -68,4 +69,76 @@ load	191	[lindex $LateralLoad 7] 0.0 0.0;	# Level9
 load	1101	[lindex $LateralLoad 8] 0.0 0.0;	# Level10
 
 }
+=======
+# Define gravity live loads
+
+
+# Assign uniform beam dead load values (kip/inch)
+set	BeamDeadLoadFloor2	0.066667; 
+set	BeamDeadLoadFloor3	0.066667; 
+set	BeamDeadLoadFloor4	0.066667; 
+set	BeamDeadLoadFloor5	0.066667; 
+set	BeamDeadLoadFloor6	0.066667; 
+set	BeamDeadLoadFloor7	0.066667; 
+set	BeamDeadLoadFloor8	0.066667; 
+set	BeamDeadLoadFloor9	0.066667; 
+set	BeamDeadLoadFloor10	0.016667; 
+
+# Assign uniform beam live load values (kip/inch)
+set	BeamLiveLoadFloor2	0.041667; 
+set	BeamLiveLoadFloor3	0.041667; 
+set	BeamLiveLoadFloor4	0.041667; 
+set	BeamLiveLoadFloor5	0.041667; 
+set	BeamLiveLoadFloor6	0.041667; 
+set	BeamLiveLoadFloor7	0.041667; 
+set	BeamLiveLoadFloor8	0.041667; 
+set	BeamLiveLoadFloor9	0.041667; 
+set	BeamLiveLoadFloor10	0.016667; 
+
+# Assign point dead load values on leaning column: kip
+set	LeaningColumnDeadLoadFloor2	900.000000; 
+set	LeaningColumnDeadLoadFloor3	900.000000; 
+set	LeaningColumnDeadLoadFloor4	900.000000; 
+set	LeaningColumnDeadLoadFloor5	900.000000; 
+set	LeaningColumnDeadLoadFloor6	900.000000; 
+set	LeaningColumnDeadLoadFloor7	900.000000; 
+set	LeaningColumnDeadLoadFloor8	900.000000; 
+set	LeaningColumnDeadLoadFloor9	900.000000; 
+set	LeaningColumnDeadLoadFloor10	225.000000; 
+
+# Assign point live load values on leaning column (kip)
+set	LeaningColumnLiveLoadFloor2	562.500000; 
+set	LeaningColumnLiveLoadFloor3	562.500000; 
+set	LeaningColumnLiveLoadFloor4	562.500000; 
+set	LeaningColumnLiveLoadFloor5	562.500000; 
+set	LeaningColumnLiveLoadFloor6	562.500000; 
+set	LeaningColumnLiveLoadFloor7	562.500000; 
+set	LeaningColumnLiveLoadFloor8	562.500000; 
+set	LeaningColumnLiveLoadFloor9	562.500000; 
+set	LeaningColumnLiveLoadFloor10	562.500000; 
+
+# Assign lateral load values caused by earthquake (kip)
+set	LateralLoad	[list	9.073708	18.169585	29.737562	43.577861	59.547777	77.537790	97.459890	119.241037	35.704789];
+
+
+# Define uniform loads on beams
+# Load combinations:
+# 101 Dead load only
+# 102 Live load only
+# 103 Earthquake load only
+# 104 Gravity and earthquake (for calculation of drift)
+pattern	Plain	103	Linear	{
+
+load	121	[lindex $LateralLoad 0] 0.0 0.0;	# Level2
+load	131	[lindex $LateralLoad 1] 0.0 0.0;	# Level3
+load	141	[lindex $LateralLoad 2] 0.0 0.0;	# Level4
+load	151	[lindex $LateralLoad 3] 0.0 0.0;	# Level5
+load	161	[lindex $LateralLoad 4] 0.0 0.0;	# Level6
+load	171	[lindex $LateralLoad 5] 0.0 0.0;	# Level7
+load	181	[lindex $LateralLoad 6] 0.0 0.0;	# Level8
+load	191	[lindex $LateralLoad 7] 0.0 0.0;	# Level9
+load	1101	[lindex $LateralLoad 8] 0.0 0.0;	# Level10
+
+}
+>>>>>>> 10774c617d568acfdc97dd6407c1920845e4eb31
 # puts "Earthquake load defined"

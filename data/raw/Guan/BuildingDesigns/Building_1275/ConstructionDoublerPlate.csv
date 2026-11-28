@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 connection 0,connection 1,connection 2,connection 3
 0,2.0,2.0,0
 0,0,0,0
@@ -13,3 +14,20 @@ connection 0,connection 1,connection 2,connection 3
 0,0,0,0
 0,1.0,1.0,0
 0,1.0,1.0,0
+=======
+connection 0,connection 1,connection 2,connection 3
+0,2.0,2.0,0
+0,0,0,0
+0,0,0,0
+0,0,0,0
+0,0,0,0
+0,0,0,0
+0,0,0,0
+0,0,0,0
+0,0,0,0
+0,0,0,0
+0,0,0,0
+0,0,0,0
+0,1.0,1.0,0
+0,1.0,1.0,0
+>>>>>>> 10774c617d568acfdc97dd6407c1920845e4eb31

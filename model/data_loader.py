@@ -12,6 +12,7 @@ Outputs:
         1. GM acceleration sequences
         2. Building structural parameters
         3. Ground truth max IDRs
+    Per-sample PGA arrays for the PGA baseline (collect_pgas, group_by_building)
 
 Supports:
     - Guan processed dataset
@@ -21,6 +22,7 @@ Supports:
 """
 
 import os
+import re
 import pickle
 from functools import lru_cache
 from pathlib import Path
@@ -111,6 +113,131 @@ def load_motion(motion_path):
     return np.load(motion_path, allow_pickle=False)
 
 
+def get_motion(s):
+    """
+    - Return the 1D acceleration history for one sample as float32
+    - Shared by the training generator and the PGA baseline so both read GMs identically
+    """
+    # Support synthetic samples containing acceleration arrays directly
+    if "motion" in s:
+        return np.asarray(s["motion"], dtype=np.float32)
+    # Load actual GM histories from processed .npy files
+    if "motion_path" in s:
+        motion_path = Path(s["motion_path"])
+        # Resolve relative paths from the project root
+        if not motion_path.is_absolute():
+            motion_path = PROJECT_ROOT / motion_path
+        return np.asarray(load_motion(str(motion_path)), dtype=np.float32)
+    raise KeyError("Sample must contain either 'motion' or 'motion_path'.")
+
+
+import csv
+
+# Folder containing Building_<id>_PFA.csv files (relative to the project root)
+PFA_DIR = Path("data/raw/Guan/StructuralResponses/EDPsUnder240GMs/PeakFloorAcceleration")
+
+# record_id -> GM column name. With offset 1, record_id 0 -> "GM1".
+# Set to 0 if your record_ids already start at 1 (record_id 1 -> "GM1").
+GM_INDEX_OFFSET = 1
+
+
+def _trailing_int(x):
+    """
+    - Extract the trailing number from an ID: "Guan-0" -> 0, "GM12" -> 12, 7 -> 7
+    """
+    if isinstance(x, (int, np.integer)):
+        return int(x)
+    match = re.search(r"(\d+)\s*$", str(x))
+    if match is None:
+        raise ValueError(f"Could not find a number at the end of ID {x!r}")
+    return int(match.group(1))
+
+
+@lru_cache(maxsize=None)
+def load_building_pgas(building_num, pfa_dir=str(PFA_DIR)):
+    """
+    - Read the PGA of every GM for one building from Building_<num>_PFA.csv
+    - Header row: GM1 ... GM240; first data row: ground-floor PFA = PGA
+    - Returns {"GM1": pga, "GM2": pga, ...}
+    """
+    pfa_dir = Path(pfa_dir)
+    if not pfa_dir.is_absolute():
+        pfa_dir = PROJECT_ROOT / pfa_dir
+    path = pfa_dir / f"Building_{building_num}_PFA.csv"
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        reader = csv.reader(f)
+        header = [h.strip() for h in next(reader)]
+        first_row = next(reader)
+    return {name: float(v) for name, v in zip(header, first_row) if name}
+
+def compute_pga(motion):
+    """
+    - Fallback for dummy data: PGA = peak absolute acceleration of the GM history
+    - Ignores PAD_VALUE entries
+    """
+    motion = np.asarray(motion, dtype=np.float64).ravel()
+    motion = motion[motion != PAD_VALUE]
+    return float(np.max(np.abs(motion))) if motion.size else np.nan
+
+
+def get_pga(s, params):
+    """
+    - PGA for one sample: read from the PFA files for real data, computed for dummy data
+    """
+    if params.use_dummy_data:
+        return compute_pga(get_motion(s))
+
+    pgas = load_building_pgas(_trailing_int(s["building_id"]))
+
+    rec = s["record_id"]
+    rec_str = str(rec).strip()
+    if "GM" in rec_str.upper():
+        # Record ID already contains the GM number, e.g. "GM5" or "Guan-GM5" -> "GM5"
+        gm_name = f"GM{_trailing_int(rec_str)}"
+    else:
+        # Plain index, e.g. 4 or "Guan-4" -> "GM5" (with GM_INDEX_OFFSET = 1)
+        gm_name = f"GM{_trailing_int(rec_str) + GM_INDEX_OFFSET}"
+
+    if gm_name not in pgas:
+        raise KeyError(f"{gm_name} not found for building {s['building_id']}. "
+                       f"Check GM_INDEX_OFFSET.")
+    return pgas[gm_name]
+
+
+def collect_pgas(samples, params):
+    """
+    - Collect the PGA of every sample, in the same order as `samples`
+    - Returns a dict of 1D arrays: pga, drift, building_id, record_id
+    """
+    return {
+        "pga": np.array([get_pga(s, params) for s in samples]),
+        "drift": np.array([float(s["drift"]) for s in samples]),
+        "building_id": np.array([s["building_id"] for s in samples]),
+        "record_id": np.array([s["record_id"] for s in samples]),
+    }
+
+
+def group_by_building(info, values=("pga", "drift")):
+    """
+    - Reshape per-sample arrays into (n_buildings, n_records) matrices
+    - Row i = one building, column j = one GM record (same record in the same column for every building)
+    - Missing (building, record) pairs are filled with NaN
+    - Returns: dict of matrices for each name in `values`, plus building and record ID lists
+    """
+    buildings = np.unique(info["building_id"])
+    records = np.unique(info["record_id"])
+    b_idx = {b: i for i, b in enumerate(buildings)}
+    r_idx = {r: j for j, r in enumerate(records)}
+
+    out = {v: np.full((len(buildings), len(records)), np.nan) for v in values}
+    for n, (b, r) in enumerate(zip(info["building_id"], info["record_id"])):
+        for v in values:
+            out[v][b_idx[b], r_idx[r]] = info[v][n]
+    out["buildings"] = buildings
+    out["records"] = records
+    return out
+
+
 def make_dataset(samples, params, shuffle):
     """
     - Convert samples into a batched TensorFlow dataset
@@ -127,25 +254,8 @@ def make_dataset(samples, params, shuffle):
         - Generate individual training samples from stored metadata and GM acceleration histories
         """
         for s in samples:
-            # Support synthetic samples containing acceleration arrays directly
-            if "motion" in s:
-                motion = np.asarray(s["motion"], dtype=np.float32)
-            # Load actual GM histories from processed .npy files
-            elif "motion_path" in s:
-                motion_path = Path(s["motion_path"])
-                # Resolve relative paths from the project root
-                if not motion_path.is_absolute():
-                    motion_path = PROJECT_ROOT / motion_path
-                motion = np.asarray(
-                    load_motion(str(motion_path)),
-                    dtype=np.float32
-                )
-            else:
-                raise KeyError(
-                    "Sample must contain either 'motion' or 'motion_path'."
-                )
             # Convert the acceleration sequence to shape (time_steps, 1)
-            motion = motion[:, None]
+            motion = get_motion(s)[:, None]
             # Convert structural parameters and target IDR to float32
             struct = np.asarray(s["struct"], dtype=np.float32)
             drift = np.array([s["drift"]], dtype=np.float32)

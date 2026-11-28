@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Define beam hinge force-deformation recorders
 
 
@@ -11,3 +12,18 @@ cd	$baseDir/$dataDir/BeamHingeDeformations
 # X-Direction beam hinge deformation recorders
 recorder	Element	-file	BeamHingeForcesLevel2.out	-time	-ele	7121115	7220913	deformation;
 
+=======
+# Define beam hinge force-deformation recorders
+
+
+cd	$baseDir/$dataDir/BeamHingeMoment
+
+# X-Direction beam hinge element force recorders
+recorder	Element	-file	BeamHingeForcesLevel2.out	-time	-ele	7121115	7220913	force;
+
+cd	$baseDir/$dataDir/BeamHingeDeformations
+
+# X-Direction beam hinge deformation recorders
+recorder	Element	-file	BeamHingeForcesLevel2.out	-time	-ele	7121115	7220913	deformation;
+
+>>>>>>> 10774c617d568acfdc97dd6407c1920845e4eb31
