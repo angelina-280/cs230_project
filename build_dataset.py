@@ -7,6 +7,8 @@ Raw data location:
 Required source files:
     AllBuildingID.csv
     BuildingDesigns/Building_<ID>/Geometry.csv
+    BuildingDesigns/Building_<ID>/Loads.csv
+    BuildingDesigns/Building_<ID>/ModalPeriods.csv
     GroundMotions/MirandaGroundMotions/GroundMotionInfo/
     GroundMotions/MirandaGroundMotions/Histories/
     StructuralResponses/EDPsUnder240GMs/PeakStoryDrift/
@@ -48,14 +50,20 @@ EXCLUDED_CASES = {
     ("Guan-885", "Guan-GM71"): "Extreme first-story drift; possible collapse response" # Guan-885 under GM71 reaches 37.70% IDR, exceeding the 10% collapse threshold used in Guan's nonlinear analysis
 }
 
-# 6 building params (column header names in our Excel template)
+# Eleven exported building columns; keep their order exactly as in the Excel template.
+# CSV template fields are separate from the 39 model input features below.
 TEMPLATE_COLUMNS = (
     "Identifier",
     "Material",
     "Story Heights - ft",
     "Bay Size (x) - ft",
     "Bay Size (y) - ft",
+    "Number of Bays (x)",
+    "Number of Bays (y)",
     "Type of LFRS",
+    "Floor DL - psf",
+    "Roof DL - psf",
+    "Fundamental Period - s",
 )
 MATERIAL_OPTIONS = ("Steel", "Concrete", "Timber")
 LFRS_OPTIONS = ("MRF", "Shear Wall", "Braced Frames")
@@ -127,7 +135,12 @@ def read_buildings(data_root, max_buildings=None, max_stories=30):
     - Each building receives a source-specific ID (e.g., Guan-0 for building 0) to prevent
     identifier conflicts when combining Guan with other datasets such as GMC.
     
-    - Story heights are reconstructed using the first-story height and the typ story height provided in Geometry.csv
+    - Story heights are reconstructed from Geometry.csv.
+    - Bay counts use Guan's X and Z axes (Z is written as Y in our template).
+    - Typical floor and roof dead loads come directly from Loads.csv [psf].
+    - The first (longest) modal period from ModalPeriods.csv is T1 [seconds].
+    - This change expands buildings.csv only; the existing 39 model features
+      and saved-model compatibility are preserved until explicitly updated.
     """
     with (data_root / "AllBuildingID.csv").open(newline="", encoding="utf-8-sig") as f:
         ids = [int(float(row[0])) for row in list(csv.reader(f))[1:] if row]
@@ -156,7 +169,48 @@ def read_buildings(data_root, max_buildings=None, max_stories=30):
             )
 
         bay_x = float(geom["X bay width"])
-        bay_y = float(geom["Z bay width"])
+        bay_y = float(geom["Z bay width"])  # Guan's Z direction = template Y.
+        n_bays_x = int(float(geom["number of X bay"]))
+        n_bays_y = int(float(geom["number of Z bay"]))
+        if min(bay_x, bay_y, n_bays_x, n_bays_y) <= 0:
+            raise ValueError(f"Invalid bay geometry in {base / 'Geometry.csv'}")
+
+        # Loads.csv has one row per story, ordered bottom-to-top.
+        # The last row is the roof; prior rows describe typical floors.
+        with (base / "Loads.csv").open(newline="", encoding="utf-8-sig") as f:
+            load_rows = list(csv.DictReader(f))
+        if len(load_rows) != n_stories:
+            raise ValueError(
+                f"Expected {n_stories} rows in {base / 'Loads.csv'}, "
+                f"got {len(load_rows)}"
+            )
+        dead_loads = [float(row["floor dead load"]) for row in load_rows]
+        if not np.all(np.isfinite(dead_loads)) or min(dead_loads) < 0:
+            raise ValueError(f"Invalid dead load in {base / 'Loads.csv'}")
+        if n_stories > 1 and not np.allclose(dead_loads[:-1], dead_loads[0]):
+            raise ValueError(
+                f"Nonuniform nonroof floor dead loads in {base / 'Loads.csv'}; "
+                "a single typical-floor value is insufficient"
+            )
+        # For a one-story building, the only story is the roof level.
+        # We repeat its documented load in Floor DL as a representative
+        # value; there is no separate nonroof floor in that case.
+        floor_dl = dead_loads[0]
+        roof_dl = dead_loads[-1]
+
+        # ModalPeriods.csv contains natural periods in seconds, ordered by mode.
+        # The first value is the fundamental (longest) period, T1.
+        modal_path = base / "ModalPeriods.csv"
+        with modal_path.open(newline="", encoding="utf-8-sig") as f:
+            modal_rows = list(csv.DictReader(f))
+        if not modal_rows or "period" not in modal_rows[0]:
+            raise ValueError(f"Missing period data in {modal_path}")
+        modal_periods = [float(row["period"]) for row in modal_rows]
+        if not np.all(np.isfinite(modal_periods)) or min(modal_periods) <= 0:
+            raise ValueError(f"Invalid modal periods in {modal_path}")
+        if not np.isclose(modal_periods[0], max(modal_periods)):
+            raise ValueError(f"Expected the fundamental period first in {modal_path}")
+        fundamental_period_s = modal_periods[0]
 
         properties = {
             "source_id": SOURCE,
@@ -170,7 +224,12 @@ def read_buildings(data_root, max_buildings=None, max_stories=30):
             "Story Heights - ft": json.dumps(story_heights),
             "Bay Size (x) - ft": bay_x,
             "Bay Size (y) - ft": bay_y,
+            "Number of Bays (x)": n_bays_x,
+            "Number of Bays (y)": n_bays_y,
             "Type of LFRS": "MRF",
+            "Floor DL - psf": floor_dl,
+            "Roof DL - psf": roof_dl,
+            "Fundamental Period - s": fundamental_period_s,
         }
         padded_heights = story_heights + [0.0] * (max_stories - n_stories)
         """
@@ -429,7 +488,9 @@ def build(args):
 
     """
     - Export building metadata and GM info as CSV files for inspection, quality control, and comparison across data sources
-    - buildings.csv follows our premade Excel template
+    - buildings.csv follows the 11-column building template exactly.
+    - The model still uses the original 39 structural features until an
+      explicit input-feature expansion experiment is requested.
     - records.csv stores GM identifiers, time steps, durations, and PGA values
     """
     write_csv(
