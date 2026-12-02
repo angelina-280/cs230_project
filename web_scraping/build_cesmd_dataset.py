@@ -1337,9 +1337,9 @@ def main():
     parser.add_argument(
         "--buildings",
         type=Path,
-        default=ROOT / "output" / "building_parameters.xlsx",
+        default=ROOT / "SMC_building_parameters_combined.xlsx",
     )
-    parser.add_argument("--sheet", default="Template")
+    parser.add_argument("--sheet", default="Combined")
     parser.add_argument("--max-pages", type=int, default=20)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
