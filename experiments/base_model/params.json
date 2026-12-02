@@ -7,7 +7,16 @@
     "dropout": 0.0,
     "num_struct_features": 39,
     "use_dummy_data": false,
-    "data_dir": "data/processed/Guan",
+    "data_sources": [
+    {
+        "name": "Guan",
+        "data_dir": "data/processed/Guan"
+    },
+    {
+        "name": "SMC",
+        "data_dir": "web_scraping/data/processed/CESMD"
+    }
+],
 
     "_comments": {
         "learning_rate": "Step size used by the Adam optimizer when updating model params during training",
