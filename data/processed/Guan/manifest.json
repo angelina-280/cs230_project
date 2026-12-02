@@ -19,7 +19,12 @@
     "Story Heights - ft",
     "Bay Size (x) - ft",
     "Bay Size (y) - ft",
-    "Type of LFRS"
+    "Number of Bays (x)",
+    "Number of Bays (y)",
+    "Type of LFRS",
+    "Floor DL - psf",
+    "Roof DL - psf",
+    "Fundamental Period - s"
   ],
   "target": "max absolute peak interstory drift ratio across stories (unitless)",
   "ground_motion_units": "g (confirm against Guan source documentation)",
