@@ -1,0 +1,99 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd"><html>
+<head>
+<title>Station selected</title>
+</head>
+
+<SCRIPT language="JavaScript1.2" src="../../NCESMD/js/main.js" type="text/javascript"></SCRIPT>
+<DIV id="TipLayer" style="visibility:hidden;position:absolute;z-index:1000;top:-100"></DIV>
+<SCRIPT language="JavaScript1.2" src="../../NCESMD/js/style.js" type="text/javascript"></SCRIPT>
+
+
+<style type="text/css"> 
+.xlink {cursor:pointer} 
+.xlink:hover {color:blue}
+.xlink:visited {color:blue}
+</style>
+
+<script src="../../NCESMD/js/BDCCPolyline.js" type="text/javascript"></script>
+<script language="Javascript">
+<!--
+var gStaWin = null;
+function ViewMethod(Method, According, SiteClass) {
+gStaWin = window.open("", "Method","width=800, height=800, location=no, scrollbars=yes,resizable=yes,alwaysRaised=yes");
+	if (window.focus) {
+		gStaWin.focus();
+	}
+	gStaWin.document.write('<html><head><title>History</title>');
+    gStaWin.document.write('</head>');
+    gStaWin.document.write('<body bgcolor="white" topmargin="0" leftmargin="0">');
+    gStaWin.document.write('<div style="height:2px"></div><div align="center">');
+	gStaWin.document.write('<table width="95%">');
+    gStaWin.document.write('<tr><td align="left" colspan="3"><style>li span { position: relative; left: -22px; }</style><font size=3 FACE=sans-serif,Arial,Helvetica,Geneva><p align="middle"><b>Site Information Sources</b></p><p align="left"><ul><li>&nbsp;&nbsp;&nbsp;&nbsp;Vs30 Method: <ul style="list-style-type:none"><li><p><span>'+Method+'</span></p></li></ul><li>&nbsp;&nbsp;&nbsp;&nbsp;According to: <ul style="list-style-type:none"><li><p><span>'+According+'</span></p></li></ul></li><li>&nbsp;&nbsp;&nbsp;&nbsp;Site Class was determined by: <ul style="list-style-type:none"><p><span>'+SiteClass+'</span></p></ul></li></ul></p></td></tr>');
+	gStaWin.document.write('<tr><td><br><br></td></tr>');
+	gStaWin.document.write('<tr><td><img src="../../NCESMD/images/SiteClassDefinitions.png" width=700 border=1> </td></tr>');
+	gStaWin.document.write('</table></div>');
+	gStaWin.document.write('</body>');
+    gStaWin.document.write('</html>');
+	gStaWin.document.close();
+	return;
+}
+
+function url(f) { 
+	window.open(f, "_blank","toolbar=no, location=no, directories=no, status=no, menubar=yes, scrollbars=auto, resizable=yes, copyhistory=yes, width=660, height=500");
+}
+function url_pdf(f) { 
+	window.open(f, "_blank","toolbar=no, location=no, directories=no, status=no, menubar=yes, scrollbars=auto, resizable=yes, copyhistory=yes, width=800, height=700");
+}
+</script>
+<body topmargin='1' leftmargin='1' bgcolor='#CCCCCC' text='#000000' link='#003399' vlink='#993300' alink='#336633'>
+<p &nbsp;</p>
+<center>
+<table width='600' border='0' cellpadding='0' cellspacing='0' width='80%' bordercolordark='#000000' bordercolorlight='#999999'>
+<tr>
+<td align='center'><font face='Arial, Arial, Helvetica' size='5'><b>CESMD</b></font></td></tr><tr><td align='center'><font face='Arial, Arial, Helvetica' size='3'><b>Information for Strong-Motion Station</b></font></td></tr>
+<tr>
+<td align='center'><font face='Arial, Arial, Helvetica' size='4'><b>Burlingame - 6-story Hospital</b></font></td></tr><tr><td align='center'><font face='Arial, Arial, Helvetica' size='3'><b>CGS - CSMIP Station 58390</b></font></td></tr><tr><td align='center'><font face='Arial, Arial, Helvetica' size='3'><a href='https://www.strongmotioncenter.org/cgi-bin/CESMD/Multiplesearch1_DM2.pl?event_name=&magmin=&magmax=&byear=&eyear=&country=Any&state=Any&stn_ident=&network=CE&sta_number=58390&type=Any&Material=Any&Height=&siteclass=Any&vs30min=&vs30max=&accmin=&accmax=&hdistmin=&hdistmax=' target='_blank'><b>Earthquakes recorded by this station</b></a></font></td></tr></table><font face='Arial, Arial, Helvetica'>
+</center>
+&nbsp;
+<div align="center"><center></font><table border="0" cellpadding="0" cellspacing="0" width="80%" height="67"><tr><td width="50%" height="65" align="center"><font face="Arial, Arial, Helvetica"><a onclick=url('../../NCESMD/photos/CGS/bldphotos/bld58390.jpg')><img src='../../NCESMD/photos/CGS/bldphotos/bld58390.jpg' width=200 border=1></a></font></td><td width="50%" height="65" align="center"><font face="Arial, Arial, Helvetica"><a onclick=url_pdf('../../NCESMD/photos/CGS/bldlayouts/bld58390.pdf')><img src='../../NCESMD/photos/CGS/bldlayouts/bld58390.gif' width=200 border="1"></a></font></td></tr><tr><td width="50%" height="30" align="center"><font face="Arial, Arial, Helvetica" size="2">(Station Photograph - click to enlarge)</font></td><td width="50%" height="30" align="center"><font face="Arial, Arial, Helvetica"><font size="2">(Sensor Layout - click to see PDF File)</font></td></tr></table><font face="Arial, Arial, Helvetica"></center></div>&nbsp;
+&nbsp;
+<div align='center'>
+<center>
+</font><table border='1' cellpadding='5' cellspacing='0' width='80%' bordercolordark='#000000' bordercolorlight='#999999'>
+<tr>
+<td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Latitude</font></td>
+<td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>37.5923 N</font></td>
+</tr>
+<tr>
+<td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Longitude</font></td>
+<td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>122.3825 W</font></td>
+</tr>
+<tr>
+<td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Elevation (m)</font></td>
+<td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>9</font></td>
+</tr>
+<tr>
+<td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Site Geology</font></td>
+<td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Alluvium</font></td>
+</tr>
+<tr>
+<td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Vs30 (m/sec)</font></td>
+<td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>390 (measured)</font></td>
+</tr>
+<tr>
+<td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Site Class</font></td>
+<td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>C</font></td>
+</tr>
+<tr>
+<td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Remarks/Notes</font></td>
+<td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'><a class="xlink" onclick="ViewMethod('Downhole', 'Treadwell & Rollo (2005) Revised Report Geologic Hazard Evaluation and Geotechnical Investigation, San Mateo County, Burlingame, California, Project No. 3312.03', 'Same report' )"><font color="blue"><u>Site information sources</u></font></a></td>
+</tr>
+</table><font face='Arial, Arial, Helvetica'>
+</center>
+</div>
+&nbsp;
+<div align='center'><center></font><table border='1' cellpadding='5' cellspacing='0' width='80%' bordercolordark='#000000' bordercolorlight='#999999'><tr><td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>No. of Stories above/below ground</font></td><td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>  6/0</font></td></tr><tr><td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Plan Shape</font></td><td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Rectangular (with irregularities) </font></td></tr><tr><td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Base Dimensions</font></td><td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>approx. 320 ft x 440 ft<span style='mso-tab-count:1'></span></font></td></tr><tr><td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Typical Floor Dimensions</font></td><td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>varies, roof: 83 ft x 250 ft</font></td></tr><tr><td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Design Date</font></td><td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>2006</font></td></tr><tr><td width='49%' height='30' align='left'><font face='Arial, Arial, Helvetica'>Instrumentation</font></td><td width='51%' height='30' align='left'><font face='Arial, Arial, Helvetica'>2010, 24 accelerometers and 3 relative displacement sensors on 7 levels, and 3 at a free-field.</font></td></tr></table><font face='Arial, Arial, Helvetica'></center></div>
+&nbsp;
+<div align='center'><center></font><table border='1' cellpadding='5' cellspacing='0' width='80%' bordercolordark='#000000' bordercolorlight='#999999'><tr><td width='49%' valign='top' align='left'><font face='Arial, Arial, Helvetica'>Vertical Load Carrying System</font></td><td width='51%' align='left'><font face='Arial, Arial, Helvetica'>Concrete slabs over metal deck supported by steel beams and columns. The superstructure is supported at the foundation level on 171 triple concave friction pendulum isolation bearings.</font></td></tr><tr><td width='49%' valign='top' align='left'><font face='Arial, Arial, Helvetica'>Lateral Force Resisting System</font></td><td width='51%' align='left'><font face='Arial, Arial, Helvetica'>Concentrically-braced steel frames isolated at foundation level.   The seismic isolation system consists of 171 triple concave friction pendulum bearings and 32 fluid viscous dampers.</font></td></tr><tr><td width='49%' valign='top' align='left'><font face='Arial, Arial, Helvetica'>Foundation Type</font></td><td width='51%' align='left'><font face='Arial, Arial, Helvetica'>Concrete spread footings tied with concrete grade beams.</font></td></tr><tr><td width='49%' valign='top' align='left'><font face='Arial, Arial, Helvetica'>Remarks</font></td><td width='51%' align='left'><font face='Arial, Arial, Helvetica'>Structural design was based on the 2001 California Building Code.  Instrumentation was required by the code.  Funding for instrumentation was provided by the owner as required by OSHPD.  CSMIP provided assistance in instrumentation.</font></td></tr></table></center></div>
+</font></body>
+</html>

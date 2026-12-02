@@ -1,0 +1,2 @@
+reference_key,description,value,unit,source,source_url,verified
+reinforced_concrete_normalweight,Normal-weight reinforced concrete,150,pcf,ASCE/SEI 7-16 Commentary Table C3.1-1b; confirm the applicable reinforced-concrete row,https://doi.org/10.1061/9780784414248,False
