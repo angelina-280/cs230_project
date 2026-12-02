@@ -74,34 +74,159 @@ def make_dummy_samples(n_buildings, n_records, num_struct, seed):
     return samples
 
 
+def _resolve_motion_path(motion_path, data_dir):
+    """
+    Support:
+      - Absolute paths
+      - Project-root-relative paths used by Guan
+      - Dataset-relative paths used by the CESMD exporter
+
+    Return an absolute path so loading is independent of the terminal's
+    current directory.
+    """
+    path = Path(motion_path).expanduser()
+
+    if path.is_absolute():
+        candidates = [path]
+    else:
+        candidates = [
+            PROJECT_ROOT / path,
+            data_dir / path,
+        ]
+
+    existing = list(dict.fromkeys(
+        candidate.resolve()
+        for candidate in candidates
+        if candidate.is_file()
+    ))
+
+    if not existing:
+        searched = "\n".join(str(candidate) for candidate in candidates)
+        raise FileNotFoundError(
+            f"Motion file not found: {motion_path}\n"
+            f"Searched:\n{searched}"
+        )
+
+    if len(existing) > 1:
+        raise ValueError(
+            f"Ambiguous relative motion path: {motion_path}\n"
+            f"Matches: {existing}\n"
+            "Store an absolute path or a unique project-relative path."
+        )
+
+    return str(existing[0])
+
+
 def load_samples(split, params):
     """
-    - Load sample metadata from the specified dataset split
-    - The processed Guan dataset contains:
-        - train.pkl
-        - dev.pkl
-        - test.pkl
-    - Each sample references a separately stored GM .npy file
+    Load and combine the same split from all configured sources.
+
+    Examples:
+        Guan train + SMC train
+        Guan dev   + SMC dev
+
+    Existing split assignments are preserved.
     """
-    # Use artificial data if dummy mode is enabled in params.json
+    if split not in {"train", "dev", "test"}:
+        raise ValueError(f"Unknown split: {split}")
+
+    # Preserve the existing dummy-data behavior.
     if params.use_dummy_data:
         seed = {"train": 0, "dev": 1, "test": 2}[split]
         n_buildings = 10 if split == "train" else 3
+
         return make_dummy_samples(
             n_buildings,
             40,
             params.num_struct_features,
-            seed
+            seed,
         )
-    # Read the processed dataset directory specified in params.json
-    data_dir = Path(getattr(params, "data_dir", "data/processed/Guan"))
-    # Resolve relative paths from the project root
-    if not data_dir.is_absolute():
-        data_dir = PROJECT_ROOT / data_dir
-    # Load the selected dataset split
-    with (data_dir / f"{split}.pkl").open("rb") as f:
-        samples = pickle.load(f)
-    return samples
+
+    # Backward compatibility with the original single-source config.
+    sources = getattr(params, "data_sources", None)
+
+    if sources is None:
+        sources = [{
+            "name": "Guan",
+            "data_dir": getattr(
+                params, "data_dir", "data/processed/Guan"
+            ),
+        }]
+
+    if not isinstance(sources, list) or not sources:
+        raise ValueError("data_sources must be a nonempty list")
+
+    names = [source["name"] for source in sources]
+    if len(set(names)) != len(names):
+        raise ValueError("Each configured data source needs a unique name")
+
+    combined = []
+
+    for source in sources:
+        source_name = source["name"]
+        data_dir = Path(source["data_dir"]).expanduser()
+
+        if not data_dir.is_absolute():
+            data_dir = PROJECT_ROOT / data_dir
+
+        data_dir = data_dir.resolve()
+        split_path = data_dir / f"{split}.pkl"
+
+        if not split_path.is_file():
+            raise FileNotFoundError(
+                f"{source_name}: missing {split} split:\n{split_path}"
+            )
+
+        # Load pickle files only from trusted local dataset builders.
+        with split_path.open("rb") as stream:
+            samples = pickle.load(stream)
+
+        if not isinstance(samples, list):
+            raise TypeError(
+                f"{split_path} must contain a list of sample dictionaries"
+            )
+
+        for index, original in enumerate(samples):
+            if not isinstance(original, dict):
+                raise TypeError(
+                    f"{source_name}/{split}, sample {index}: "
+                    "expected a dictionary"
+                )
+
+            sample = dict(original)
+
+            # A separate label avoids replacing existing source metadata
+            # such as source_id='CESMD'.
+            sample["dataset_source"] = source_name
+
+            if "motion_path" in sample:
+                sample["motion_path"] = _resolve_motion_path(
+                    sample["motion_path"], data_dir
+                )
+
+            # The earlier CESMD exporter produced this raw dictionary.
+            # It cannot be passed to the current numeric-feature model.
+            if isinstance(sample.get("struct"), dict):
+                raise ValueError(
+                    f"{source_name}/{split}, sample {index}: "
+                    "'struct' is a raw dictionary. Encode it using the "
+                    "same structural-feature definition and training-fitted "
+                    "normalization used for Guan before joint training. "
+                    "Do not convert dictionary values directly to an array."
+                )
+
+            combined.append(sample)
+
+        print(
+            f"Loaded {len(samples):,} {split} samples "
+            f"from {source_name}: {split_path}"
+        )
+
+    if not combined:
+        raise ValueError(f"No samples loaded for split '{split}'")
+
+    print(f"Combined {split}: {len(combined):,} samples")
+    return combined
 
 
 @lru_cache(maxsize=256)

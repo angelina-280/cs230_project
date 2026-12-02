@@ -50,11 +50,37 @@ if __name__ == "__main__":
     logging.info(f"GPUs: {tf.config.list_physical_devices('GPU')}")
 
     # Load the training dataset and shuffle samples before batching. Each sample contains a GM history, building params, and the corresponding ground truth max IDR
-    train_ds = make_dataset(load_samples("train", params), params, shuffle=True)
+    train_samples = load_samples("train", params)
+
+    # Shuffle the combined sample collection, not each source independently.
+    train_ds = make_dataset(
+        train_samples,
+        params,
+        shuffle=True,
+    )
     
     # Load the dev dataset for evaluating model generalization. Dev samples are not used to update model weights
     dev_samples = load_samples("dev", params)
-    
+
+    logging.info(f"Training samples: {len(train_samples):,}")
+    logging.info(f"Development samples: {len(dev_samples):,}")
+
+    for source in params.data_sources:
+        name = source["name"]
+
+        n_train = sum(
+            sample["dataset_source"] == name
+            for sample in train_samples
+        )
+        n_dev = sum(
+            sample["dataset_source"] == name
+            for sample in dev_samples
+        )
+
+        logging.info(
+            f"{name}: train={n_train:,}, dev={n_dev:,}"
+        )
+
     # Build the many-to-one LSTM model defined in model/net.py. The LSTM processes GMs, while structural params are concatenated
     model = build_model(params)
     model.summary()

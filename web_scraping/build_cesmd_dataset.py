@@ -118,112 +118,15 @@ def eligible_buildings(path, sheet):
 
 
 def station_for(identifier, row):
-    """
-    Resolve a workbook identifier to a network-prefixed CESMD station ID.
+    """Return the mapped CESMD ID, never infer it from the SMC number."""
+    station = clean(row.get("Original station ID", "")).upper()
 
-    1. Look for an existing station URL or explicit full station ID.
-    2. For numeric identifiers, search CESMD across all networks.
-    3. Accept only one unambiguous matching station.
-    """
-    identifier = clean(identifier)
-
-    # Prefer a station URL already present in the workbook.
-    for value in row.values:
-        text = clean(value)
-        match = re.search(
-            r"stationID=([A-Za-z]+\d+)", text, re.I
-        )
-        if match:
-            return match.group(1).upper()
-
-    # Accept an explicit full station ID.
-    match = re.fullmatch(r"([A-Za-z]{2,}\d+)", identifier)
-    if match:
-        return match.group(1).upper()
-
-    # Excel may store a numeric identifier as "58390.0".
-    numeric = re.fullmatch(r"(\d+)(?:\.0+)?", identifier)
-    if not numeric:
-        return None
-
-    station_number = numeric.group(1)
-
-    params = dict(common.SEARCH_PARAMS)
-    params.update({
-        "network": "Any",
-        "sta_number": station_number,
-        "type": "BLD",
-    })
-
-    search_url = common.SEARCH_URL + "?" + urlencode(params)
-
-    print(
-        f"{identifier}: looking up full station ID on CESMD...",
-        flush=True,
-    )
-
-    html = common.fetch(search_url)
-    soup = BeautifulSoup(html, "html.parser")
-
-    diagnostics = OUT / "discovery_html"
-    diagnostics.mkdir(parents=True, exist_ok=True)
-    (diagnostics / f"lookup_{station_number}.html").write_text(
-        html, encoding="utf-8"
-    )
-
-    candidates = set()
-
-    def add_candidate(value):
-        match = re.fullmatch(
-            r"([A-Za-z]+)(\d+)", str(value).strip()
-        )
-        if not match:
-            return
-
-        # Compare numerically so leading zeros do not prevent a match.
-        if int(match.group(2)) == int(station_number):
-            candidates.add(
-                match.group(1).upper() + match.group(2)
-            )
-
-    # Station links such as stationhtml.pl?stationID=CE58390...
-    for anchor in soup.select("a[href]"):
-        linked = urljoin(search_url, anchor["href"])
-        for key, value in parse_qsl(
-            urlparse(linked).query, keep_blank_values=True
-        ):
-            if key.lower() == "stationid":
-                add_candidate(value)
-
-            # Event selection links can contain event/CE58390=on.
-            if "/" in key:
-                add_candidate(key.rsplit("/", 1)[-1])
-
-    # Event-selection checkbox names such as event/CE58390.
-    for control in soup.select("input[name]"):
-        name = control["name"]
-        if "/" in name:
-            add_candidate(name.rsplit("/", 1)[-1])
-
-    if len(candidates) == 1:
-        station = next(iter(candidates))
-        print(f"  Resolved {identifier} -> {station}", flush=True)
-        return station
-
-    if len(candidates) > 1:
-        print(
-            f"  Ambiguous station number: {sorted(candidates)}. "
-            "Not choosing a network automatically.",
-            flush=True,
-        )
-    else:
-        print(
-            "  No matching full station ID found. "
-            f"Saved lookup_{station_number}.html",
-            flush=True,
+    if not re.fullmatch(r"[A-Z]+\d+", station):
+        raise ValueError(
+            f"{identifier}: missing or invalid Original station ID"
         )
 
-    return None
+    return station
 
 
 def cesmd_event_selections(html, page_url, station_id):
@@ -1280,6 +1183,7 @@ def build(buildings, seed):
             samples.append({
                 "source_id": "CESMD",
                 "building_id": identifier,
+                "station_id": str(ground["station_id"]),
                 "record_id": record_id,
                 "event_id": event_id,
                 "axis": axis,
@@ -1351,6 +1255,81 @@ def build(buildings, seed):
     )
     print(json.dumps(manifest, indent=2))
 
+def attach_station_mapping(buildings, mapping_path, mapping_sheet):
+    """
+    Attach CESMD station IDs to eligible buildings.
+
+    buildings.index: dataset IDs such as SMC-1
+    mapping:
+        SMC Identifier | Original station ID
+    """
+    mapping = pd.read_excel(
+        mapping_path,
+        sheet_name=mapping_sheet,
+        dtype=str,
+        keep_default_na=False,
+    )
+    mapping.columns = mapping.columns.str.strip()
+
+    required = {"SMC Identifier", "Original station ID"}
+    missing = required - set(mapping.columns)
+
+    if missing:
+        raise ValueError(
+            f"Mapping sheet is missing columns: {sorted(missing)}"
+        )
+
+    mapping = mapping[
+        ["SMC Identifier", "Original station ID"]
+    ].copy()
+
+    mapping["SMC Identifier"] = (
+        mapping["SMC Identifier"].str.strip()
+    )
+    mapping["Original station ID"] = (
+        mapping["Original station ID"].str.strip().str.upper()
+    )
+
+    # Ignore completely empty mapping rows.
+    mapping = mapping[
+        mapping["SMC Identifier"].ne("")
+        | mapping["Original station ID"].ne("")
+    ]
+
+    if mapping["SMC Identifier"].duplicated().any():
+        raise ValueError("Duplicate SMC identifiers in mapping sheet")
+
+    if not mapping["SMC Identifier"].str.fullmatch(r"SMC-\d+").all():
+        raise ValueError("Invalid or blank SMC Identifier in mapping sheet")
+
+    if not mapping["Original station ID"].str.fullmatch(
+        r"[A-Z]+\d+"
+    ).all():
+        raise ValueError(
+            "Original station IDs must include their network prefix, "
+            "for example CE01699"
+        )
+
+    if mapping["Original station ID"].duplicated().any():
+        raise ValueError(
+            "A CESMD station maps to multiple SMC identifiers. "
+            "Review this before creating duplicate building samples."
+        )
+
+    lookup = mapping.set_index("SMC Identifier")["Original station ID"]
+
+    missing_ids = buildings.index.difference(lookup.index)
+    if len(missing_ids):
+        raise ValueError(
+            "Eligible building Identifiers are missing from SMC Mapping: "
+            + ", ".join(map(str, missing_ids[:20]))
+            + ". The building sheet Identifier must match SMC Identifier."
+        )
+
+    buildings = buildings.copy()
+    buildings["Original station ID"] = buildings.index.map(lookup)
+
+    return buildings
 
 def main():
     parser = argparse.ArgumentParser()
@@ -1363,9 +1342,24 @@ def main():
     parser.add_argument("--sheet", default="Template")
     parser.add_argument("--max-pages", type=int, default=20)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--mapping",
+        type=Path,
+        default=None,
+        help="Mapping workbook; defaults to the building workbook",
+    )
+    parser.add_argument(
+        "--mapping-sheet",
+    default="SMC Mapping",
+)
     args = parser.parse_args()
 
     buildings = eligible_buildings(args.buildings, args.sheet)
+    buildings = attach_station_mapping(
+        buildings,
+        mapping_path=args.mapping or args.buildings,
+        mapping_sheet=args.mapping_sheet,
+    )
     print(f"{len(buildings)} buildings have nonblank story heights")
 
     if args.stage == "discover":
