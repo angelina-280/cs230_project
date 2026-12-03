@@ -1055,9 +1055,151 @@ def parse_v2(text):
             "displ": arrays["displ"],
         }
 
+def read_usgs_smc_samples(member, text):
+    """
+    Read the USGS SMC layout shown in the supplied NP example.
+
+    Returns:
+        values, dt, start_utc
+
+    Rejects unsupported layouts rather than guessing.
+    """
+    from obspy import UTCDateTime
+
+    lines = text.splitlines()
+
+    if len(lines) < 27:
+        raise ValueError(f"SMC file is too short: {member}")
+
+    # This layout has:
+    #   lines 0:11  -> text header
+    #   lines 11:17 -> 48 integers, 8 per line
+    #   lines 17:27 -> 50 reals, 5 per line
+    integer_text = "\n".join(lines[11:17])
+    real_text = "\n".join(lines[17:27])
+
+    integers = [
+        int(value)
+        for value in re.findall(r"[+-]?\d+", integer_text)
+    ]
+
+    reals = [
+        float(value.replace("D", "E").replace("d", "e"))
+        for value in re.findall(NUMBER, real_text)
+    ]
+
+    if len(integers) != 48 or len(reals) != 50:
+        raise ValueError(
+            f"Unsupported SMC header layout in {member}: "
+            f"{len(integers)} integers, {len(reals)} reals"
+        )
+
+    # Zero-based indexes in this USGS SMC header layout.
+    comment_count = integers[15]
+    sample_count = integers[16]
+    sample_rate = reals[1]
+
+    if not 0 <= comment_count <= 10000:
+        raise ValueError(
+            f"Invalid SMC comment count {comment_count}: {member}"
+        )
+
+    if sample_count <= 0:
+        raise ValueError(
+            f"Invalid SMC sample count {sample_count}: {member}"
+        )
+
+    if (
+        not np.isfinite(sample_rate)
+        or sample_rate <= 0
+        or sample_rate >= 1e6
+    ):
+        raise ValueError(
+            f"Invalid SMC sample rate {sample_rate}: {member}"
+        )
+
+    data_start = 27 + comment_count
+
+    if data_start >= len(lines):
+        raise ValueError(
+            f"SMC data section is missing: {member}"
+        )
+
+    comments = lines[27:data_start]
+    if any(
+        line.strip() and not line.lstrip().startswith("|")
+        for line in comments
+    ):
+        raise ValueError(
+            f"Unexpected SMC comment/header boundary: {member}"
+        )
+
+    values = []
+
+    for line_number, line in enumerate(
+        lines[data_start:], start=data_start + 1
+    ):
+        if not line.strip():
+            continue
+
+        matches = list(re.finditer(NUMBER, line))
+
+        # Reject text or punctuation not consumed as numeric samples.
+        remainder = re.sub(NUMBER, "", line)
+        if remainder.strip():
+            raise ValueError(
+                f"Unexpected content in SMC data at line "
+                f"{line_number}: {member}"
+            )
+
+        values.extend(
+            float(
+                match.group().replace("D", "E").replace("d", "e")
+            )
+            for match in matches
+        )
+
+    if len(values) != sample_count:
+        raise ValueError(
+            f"SMC sample-count mismatch in {member}: "
+            f"header={sample_count}, parsed={len(values)}"
+        )
+
+    values = np.asarray(values, dtype=np.float64)
+
+    if not np.isfinite(values).all():
+        raise ValueError(f"Nonfinite SMC samples: {member}")
+
+    # Numeric record-start header: year, Julian day, hour, minute,
+    # second, followed by the fractional-time field.
+    year, julday, hour, minute, second = integers[1:6]
+    fractional_time = integers[6]
+
+    # The supplied example has a zero fractional-time field.
+    # Do not guess how to interpret other variants.
+    if fractional_time != 0:
+        raise ValueError(
+            f"SMC nonzero/unknown fractional start-time field "
+            f"({fractional_time}) needs format-specific handling: {member}"
+        )
+
+    try:
+        start_utc = UTCDateTime(
+            year=year,
+            julday=julday,
+            hour=hour,
+            minute=minute,
+            second=second,
+        )
+    except Exception as exc:
+        raise ValueError(
+            f"Invalid SMC numeric start timestamp: {member}"
+        ) from exc
+
+    return values, 1.0 / sample_rate, start_utc
+
 def read_smc_component(member, text):
     """Read one corrected acceleration or displacement SMC file."""
-    from obspy import read
 
     first_line = text.splitlines()[0].strip().upper()
 
@@ -1070,25 +1212,7 @@ def read_smc_component(member, text):
             f"Unsupported SMC record type in {member}: {first_line}"
         )
 
-    stream = read(
-        io.BytesIO(text.encode("ascii")),
-        format="SMC",
-    )
-
-    if len(stream) != 1:
-        raise ValueError(
-            f"Expected one trace in {member}, found {len(stream)}"
-        )
-
-    trace = stream[0]
-    values = np.asarray(trace.data, dtype=np.float64)
-
-    if values.size == 0 or not np.isfinite(values).all():
-        raise ValueError(f"Empty or nonfinite SMC data: {member}")
-
-    dt = float(trace.stats.delta)
-    if not np.isfinite(dt) or dt <= 0:
-        raise ValueError(f"Invalid sampling interval: {member}")
+    values, dt, start_utc = read_usgs_smc_samples(member, text)
 
     scnl_match = re.search(
         r"<SCNL>\s*([^\s<]+)", text, re.I
@@ -1146,7 +1270,7 @@ def read_smc_component(member, text):
         "scnl": scnl,
         "location": location,
         "orientation": orientation,
-        "start_utc": trace.stats.starttime,
+        "start_utc": start_utc,
         "dt": dt,
         "n": len(values),
         "values": values,
