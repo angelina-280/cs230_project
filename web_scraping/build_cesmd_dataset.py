@@ -945,7 +945,9 @@ def parse_v2(text):
             n = int(block.group(1))
             kind = block.group(2).lower()
             dt = float(block.group(3))
-            unit = block.group(4).strip().lower()
+            # V2 headers often end units with punctuation:
+            # "cm/sec2.", "cm/sec.", and "cm."
+            unit = block.group(4).strip().lower().rstrip(".").strip()
             width = int(block.group(6))
 
             expected = {
@@ -996,17 +998,37 @@ def parse_v2(text):
             raise ValueError("Acceleration/displacement grids differ")
 
         start = re.search(
-            r"Start time:\s*(\d+/\d+/\d{4}),\s*"
-            r"(\d+:\d+:\d+(?:\.\d+)?)\s+UTC",
-            record, re.I,
+            r"Start time:\s*"
+            r"(\d{1,2}/\d{1,2}/(?:\d{4}|\d{2})),\s*"
+            r"(\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s+"
+            r"(UTC|GMT)\b",
+            record,
+            re.I,
         )
-        if not start:
-            raise ValueError("UTC start time unavailable; cannot align channels")
 
-        stamp = f"{start.group(1)} {start.group(2)}"
-        fmt = "%m/%d/%Y %H:%M:%S.%f" if "." in start.group(2) else \
-              "%m/%d/%Y %H:%M:%S"
-        start_utc = datetime.strptime(stamp, fmt).isoformat()
+        if not start:
+            raise ValueError(
+                "Unsupported or missing UTC/GMT start timestamp"
+            )
+
+        date_text = start.group(1)
+        time_text = start.group(2)
+
+        year_format = (
+            "%Y" if len(date_text.rsplit("/", 1)[1]) == 4 else "%y"
+        )
+
+        if time_text.count(":") == 1:
+            time_format = "%H:%M"
+        elif "." in time_text:
+            time_format = "%H:%M:%S.%f"
+        else:
+            time_format = "%H:%M:%S"
+
+        start_utc = datetime.strptime(
+            f"{date_text} {time_text}",
+            f"%m/%d/{year_format} {time_format}",
+        ).isoformat()
 
         peak = re.search(
             rf"Peak displacement\s*=\s*({NUMBER})\s+cm",
