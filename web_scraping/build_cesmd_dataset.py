@@ -1173,24 +1173,26 @@ def read_usgs_smc_samples(member, text):
     # Numeric record-start header: year, Julian day, hour, minute,
     # second, followed by the fractional-time field.
     year, julday, hour, minute, second = integers[1:6]
-    fractional_time = integers[6]
+    milliseconds = integers[6]
 
-    # The supplied example has a zero fractional-time field.
-    # Do not guess how to interpret other variants.
-    if fractional_time != 0:
+    # -32768 is the SMC missing-integer sentinel.
+    if milliseconds == -32768 or milliseconds < 0:
         raise ValueError(
-            f"SMC nonzero/unknown fractional start-time field "
-            f"({fractional_time}) needs format-specific handling: {member}"
+            f"Missing or invalid SMC start-time milliseconds "
+            f"({milliseconds}): {member}"
         )
 
     try:
+        # Build the start of the minute, then add seconds and milliseconds.
+        # Arithmetic correctly handles rollover, including milliseconds=1000.
         start_utc = UTCDateTime(
             year=year,
             julday=julday,
             hour=hour,
             minute=minute,
-            second=second,
-        )
+            second=0,
+        ) + second + milliseconds / 1000.0
+
     except Exception as exc:
         raise ValueError(
             f"Invalid SMC numeric start timestamp: {member}"
