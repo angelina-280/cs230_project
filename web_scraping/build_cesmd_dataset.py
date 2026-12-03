@@ -853,29 +853,68 @@ def package_path(source):
 
 
 def text_members(path):
-    """Read archives in memory; do not extract untrusted ZIP paths."""
-    payload = path.read_bytes()
+    """
+    Read V2 text files from downloaded packages, including nested ZIPs.
 
-    if zipfile.is_zipfile(io.BytesIO(payload)):
-        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
-            for info in archive.infolist():
-                if info.is_dir():
-                    continue
-                if info.file_size > 100_000_000:
-                    raise ValueError(f"Archive member too large: {info.filename}")
+    Archives are opened in memory, not extracted to disk.
+    Recognizes V2 files by their contents as well as their filenames.
+    """
+    max_depth = 5
+    max_member_bytes = 100_000_000
+    max_total_bytes = 1_000_000_000
 
-                name = info.filename.replace("\\", "/")
-                parts = name.lower().split("/")
-                if (
-                    name.lower().endswith(".v2")
-                    or "v2" in parts
-                ):
-                    yield name, archive.read(info).decode(
-                        "ascii", errors="replace"
+    total_bytes = 0
+
+    def walk(payload, name, depth):
+        nonlocal total_bytes
+
+        if zipfile.is_zipfile(io.BytesIO(payload)):
+            if depth >= max_depth:
+                raise ValueError(
+                    f"Archive nesting exceeds {max_depth} levels: {name}"
+                )
+
+            with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                for info in archive.infolist():
+                    if info.is_dir():
+                        continue
+
+                    if info.file_size > max_member_bytes:
+                        raise ValueError(
+                            f"Archive member exceeds size limit: "
+                            f"{name}!{info.filename}"
+                        )
+
+                    total_bytes += info.file_size
+                    if total_bytes > max_total_bytes:
+                        raise ValueError(
+                            f"Package exceeds decompression size limit: {path}"
+                        )
+
+                    member_name = f"{name}!{info.filename}"
+                    member_bytes = archive.read(info)
+
+                    yield from walk(
+                        member_bytes,
+                        member_name,
+                        depth + 1,
                     )
-    else:
-        yield path.name, payload.decode("ascii", errors="replace")
+            return
 
+        # Some CGS V2 channel files have numeric extensions rather than .V2.
+        text = payload.decode("ascii", errors="replace")
+
+        has_acceleration = re.search(
+            r"\bpoints of\s+accel\s+data\b", text, re.I
+        )
+        has_displacement = re.search(
+            r"\bpoints of\s+displ\s+data\b", text, re.I
+        )
+
+        if has_acceleration and has_displacement:
+            yield name, text
+
+    yield from walk(path.read_bytes(), path.name, 0)
 
 BLOCK = re.compile(
     rf"^\s*(\d+)\s+points of\s+(accel|veloc|displ)\s+data"
@@ -1010,8 +1049,10 @@ def inventory(buildings):
 
         try:
             package = package_path(source)
+            parsed_channels = 0
             for member, text in text_members(package):
                 for sensor in parse_v2(text):
+                    parsed_channels += 1
                     uid = digest(
                         json.dumps([
                             identifier, source["event_id"],
@@ -1048,6 +1089,7 @@ def inventory(buildings):
                         )),
                         **{c: "" for c in MAP_COLS[3:]},
                     }
+        
         except Exception as exc:
             errors.append({
                 "identifier": identifier,
