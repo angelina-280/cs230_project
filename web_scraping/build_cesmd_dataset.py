@@ -910,8 +910,10 @@ def text_members(path):
         has_displacement = re.search(
             r"\bpoints of\s+displ\s+data\b", text, re.I
         )
-
-        if has_acceleration and has_displacement:
+        # Added to handle differences in data types between different buildings, depending on origin
+        if name.lower().endswith(".smc"):
+            yield name, text
+        elif has_acceleration and has_displacement:
             yield name, text
 
     yield from walk(path.read_bytes(), path.name, 0)
@@ -1053,6 +1055,221 @@ def parse_v2(text):
             "displ": arrays["displ"],
         }
 
+def read_smc_component(member, text):
+    """Read one corrected acceleration or displacement SMC file."""
+    from obspy import read
+
+    first_line = text.splitlines()[0].strip().upper()
+
+    if first_line.startswith("2 ") and "ACCELEROGRAM" in first_line:
+        kind = "a"
+    elif first_line.startswith("4 ") and "DISPLACEMENT" in first_line:
+        kind = "d"
+    else:
+        raise ValueError(
+            f"Unsupported SMC record type in {member}: {first_line}"
+        )
+
+    stream = read(
+        io.BytesIO(text.encode("ascii")),
+        format="SMC",
+    )
+
+    if len(stream) != 1:
+        raise ValueError(
+            f"Expected one trace in {member}, found {len(stream)}"
+        )
+
+    trace = stream[0]
+    values = np.asarray(trace.data, dtype=np.float64)
+
+    if values.size == 0 or not np.isfinite(values).all():
+        raise ValueError(f"Empty or nonfinite SMC data: {member}")
+
+    dt = float(trace.stats.delta)
+    if not np.isfinite(dt) or dt <= 0:
+        raise ValueError(f"Invalid sampling interval: {member}")
+
+    scnl_match = re.search(
+        r"<SCNL>\s*([^\s<]+)", text, re.I
+    )
+    location_match = re.search(
+        r"<loclbl=>(.*?)<end>", text, re.I
+    )
+
+    if not scnl_match or not location_match:
+        raise ValueError(
+            f"Missing SCNL or sensor-location metadata: {member}"
+        )
+
+    scnl = scnl_match.group(1).strip()
+    location = location_match.group(1).strip()
+
+    if not location:
+        raise ValueError(f"Blank sensor location: {member}")
+
+    scnl_parts = scnl.split(".")
+    if len(scnl_parts) != 4:
+        raise ValueError(f"Unexpected SCNL identifier: {scnl}")
+
+    station, component_code, network, location_code = scnl_parts
+
+    # Use the header's explicit component angle for horizontal records.
+    if component_code.upper().endswith("Z"):
+        orientation = "Up"
+    else:
+        component_match = re.search(
+            rf"\bcomponent\s*=\s*({NUMBER})",
+            text,
+            re.I,
+        )
+
+        if not component_match:
+            raise ValueError(
+                f"Missing horizontal orientation: {member}"
+            )
+
+        angle = float(component_match.group(1))
+        if not np.isfinite(angle) or not 0 <= angle <= 360:
+            raise ValueError(
+                f"Unknown horizontal orientation {angle}: {member}"
+            )
+
+        orientation = f"{angle:g} Deg"
+
+    event_match = re.search(
+        r"\|EventID:\s*(\S+)", text, re.I
+    )
+
+    return {
+        "kind": kind,
+        "scnl": scnl,
+        "location": location,
+        "orientation": orientation,
+        "start_utc": trace.stats.starttime,
+        "dt": dt,
+        "n": len(values),
+        "values": values,
+        "smc_event_id": (
+            event_match.group(1) if event_match else ""
+        ),
+    }
+
+
+def iter_package_sensors(package):
+    """
+    Yield (member_identifier, sensor_dictionary).
+
+    CGS:
+        Read acceleration/displacement from each combined V2 record.
+
+    USGS SMC:
+        Pair separate _a.smc and _d.smc files.
+    """
+    pairs = {}
+
+    for member, text in text_members(package):
+        if not member.lower().endswith(".smc"):
+            for sensor in parse_v2(text):
+                yield member, sensor
+            continue
+
+        match = re.fullmatch(
+            r"(.+)_([adv])\.smc",
+            member,
+            flags=re.I,
+        )
+        if not match:
+            raise ValueError(
+                f"Unrecognized SMC filename convention: {member}"
+            )
+
+        identity = match.group(1)
+        kind = match.group(2).lower()
+
+        # Velocity is unnecessary for this dataset.
+        if kind == "v":
+            continue
+
+        component = read_smc_component(member, text)
+
+        if component["kind"] != kind:
+            raise ValueError(
+                f"SMC filename/header type mismatch: {member}"
+            )
+
+        pair = pairs.setdefault(identity, {})
+        if kind in pair:
+            raise ValueError(f"Duplicate SMC component: {member}")
+
+        pair[kind] = component
+
+    for identity, pair in pairs.items():
+        if not {"a", "d"}.issubset(pair):
+            raise ValueError(
+                f"Missing acceleration/displacement companion: {identity}"
+            )
+
+        acceleration = pair["a"]
+        displacement = pair["d"]
+
+        for key in (
+            "scnl", "location", "orientation", "smc_event_id"
+        ):
+            if acceleration[key] != displacement[key]:
+                raise ValueError(
+                    f"SMC companion metadata mismatch ({key}): {identity}"
+                )
+
+        if (
+            acceleration["n"] != displacement["n"]
+            or abs(
+                acceleration["start_utc"]
+                - displacement["start_utc"]
+            ) > 1e-6
+            or not np.isclose(
+                acceleration["dt"],
+                displacement["dt"],
+                rtol=0,
+                atol=1e-9,
+            )
+        ):
+            raise ValueError(
+                f"SMC companion time grids differ: {identity}"
+            )
+
+        # Standard corrected USGS SMC physical units:
+        # acceleration: cm/s²; displacement: cm.
+        # ObsPy decodes the samples; do not apply an additional
+        # instrument calibration factor here.
+        accel = acceleration["values"]
+        displ = displacement["values"]
+        index = int(np.argmax(np.abs(displ)))
+
+        sensor = {
+            # Preserve full identity; NP location codes can include D1,
+            # and are not necessarily recorder channel numbers.
+            "channel": acceleration["scnl"],
+            "orientation": acceleration["orientation"],
+            "location": acceleration["location"],
+            "start_utc": (
+                acceleration["start_utc"].datetime.isoformat()
+            ),
+            "dt": acceleration["dt"],
+            "n": acceleration["n"],
+            "peak_displacement_cm": float(displ[index]),
+            "max_abs_displacement_cm": float(abs(displ[index])),
+            "peak_time_from_start_s": (
+                index * acceleration["dt"]
+            ),
+            "header_peak_displacement_cm": None,
+            "smc_event_id": acceleration["smc_event_id"],
+            "record_format": "USGS_SMC",
+            "accel": accel,
+            "displ": displ,
+        }
+
+        yield identity, sensor
 
 def inventory(buildings):
     sources = read_csv(SOURCES, SOURCE_COLS)
@@ -1072,45 +1289,44 @@ def inventory(buildings):
         try:
             package = package_path(source)
             parsed_channels = 0
-            for member, text in text_members(package):
-                for sensor in parse_v2(text):
-                    parsed_channels += 1
-                    uid = digest(
-                        json.dumps([
-                            identifier, source["event_id"],
-                            str(package), member, sensor["channel"],
-                            sensor["start_utc"],
-                        ])
-                    )
-                    array_path = channel_dir / f"{uid}.npz"
-                    np.savez_compressed(
-                        array_path,
-                        acceleration_g=sensor["accel"] / 980.665,
-                        displacement_cm=sensor["displ"],
-                    )
+            for member, sensor in iter_package_sensors(package):
+                parsed_channels += 1
+                uid = digest(
+                    json.dumps([
+                        identifier, source["event_id"],
+                        str(package), member, sensor["channel"],
+                        sensor["start_utc"],
+                    ])
+                )
+                array_path = channel_dir / f"{uid}.npz"
+                np.savez_compressed(
+                    array_path,
+                    acceleration_g=sensor["accel"] / 980.665,
+                    displacement_cm=sensor["displ"],
+                )
 
-                    metadata = {
-                        k: v for k, v in sensor.items()
-                        if k not in {"accel", "displ"}
-                    }
-                    metadata.update({
-                        "identifier": identifier,
-                        "event_id": source["event_id"],
-                        "station_id": source["station_id"],
-                        "member": member,
-                        "array_path": str(array_path.relative_to(OUT)),
-                    })
-                    rows.append(metadata)
+                metadata = {
+                    k: v for k, v in sensor.items()
+                    if k not in {"accel", "displ"}
+                }
+                metadata.update({
+                    "identifier": identifier,
+                    "event_id": source["event_id"],
+                    "station_id": source["station_id"],
+                    "member": member,
+                    "array_path": str(array_path.relative_to(OUT)),
+                })
+                rows.append(metadata)
 
-                    key = (
-                        identifier, sensor["channel"], sensor["location"]
-                    )
-                    sensor_rows[key] = {
-                        **dict(zip(
-                            ["identifier", "channel", "location"], key
-                        )),
-                        **{c: "" for c in MAP_COLS[3:]},
-                    }
+                key = (
+                    identifier, sensor["channel"], sensor["location"]
+                )
+                sensor_rows[key] = {
+                    **dict(zip(
+                        ["identifier", "channel", "location"], key
+                    )),
+                    **{c: "" for c in MAP_COLS[3:]},
+                }
         
         except Exception as exc:
             errors.append({
