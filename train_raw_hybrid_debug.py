@@ -10,14 +10,46 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from train_expanded_structural_debug import ROOT, DATA, I3, MODES, load_data
-from train_spectral_mlp_debug import build_model, standardize, evaluate, rank_key
+from train_spectral_mlp_debug import build_model, evaluate, rank_key
 from evaluate_spectral_debug import resolve_motion
 
 BASE = ROOT / 'experiments/Guan_debug_39/J_raw_hybrid'
 J1 = ROOT / 'experiments/Guan_debug_39/J1_expanded_structural/e50_eval5_b128_seed230_all/44_single'
 
+UNKNOWN_SENTINELS = (-999.0,)
 
-def group_data(frame, x, records, chunk):
+
+def normalize_with_mask(x, mean, std):
+    """Return standardized features and a 1=observed, 0=unknown mask."""
+    x = np.asarray(x, dtype=np.float64)
+    mean = np.asarray(mean, dtype=np.float64)
+    std = np.asarray(std, dtype=np.float64)
+
+    if x.ndim != 2 or x.shape[1] != 51:
+        raise ValueError(f'Expected (n, 51) features; got {x.shape}')
+    if mean.shape != (51,) or std.shape != (51,):
+        raise ValueError('Expected 51 checkpoint normalization statistics')
+    if not np.isfinite(mean).all() or not np.isfinite(std).all():
+        raise ValueError('Nonfinite checkpoint normalization statistics')
+    if np.any(std <= 0):
+        raise ValueError('Checkpoint normalization std must be positive')
+
+    observed = np.isfinite(x)
+    for sentinel in UNKNOWN_SENTINELS:
+        observed &= x != sentinel
+
+    # Unknown values become the training mean before normalization,
+    # and therefore exactly zero afterward.
+    filled = np.where(observed, x, mean)
+    normalized = (filled - mean) / std
+    normalized = np.where(observed, normalized, 0.0).astype(np.float32)
+
+    if not np.isfinite(normalized).all():
+        raise ValueError('Nonfinite standardized features')
+
+    return normalized, observed.astype(np.float32)
+
+def group_data(frame, x, observed, records, chunk):
     buildings = sorted(frame.building_id.unique())
     gms = sorted(frame.record_id.unique())
     bi = {b:i for i,b in enumerate(buildings)}
@@ -27,6 +59,8 @@ def group_data(frame, x, records, chunk):
     shape = (len(gms),len(buildings))
     slots = np.zeros((*shape,x.shape[1]),np.float32)
     slots[g,b] = x
+    observed_slots = np.zeros_like(slots, dtype=np.float32)
+    observed_slots[g,b] = observed
     y = np.zeros((*shape,1),np.float32)
     y[g,b,0] = frame.actual_idr.to_numpy()*100
     valid = np.zeros(shape,np.float32); valid[g,b]=1
@@ -40,7 +74,18 @@ def group_data(frame, x, records, chunk):
         peaks=frame.loc[frame.record_id==gm,'processed_peak'].to_numpy()
         if not np.allclose(np.max(np.abs(a)),peaks,rtol=1e-6,atol=1e-9): raise ValueError(f'Stale peak {gm}')
         motions.append(a)
-    return dict(frame=frame,x=slots,y=y,valid=valid,b=b,g=g,motions=motions,chunk=chunk,gms=gms)
+    return dict(
+        frame=frame,
+        x=slots,
+        observed=observed_slots,
+        y=y,
+        valid=valid,
+        b=b,
+        g=g,
+        motions=motions,
+        chunk=chunk,
+        gms=gms,
+    )
 
 
 def pad(motions, chunk):
@@ -52,38 +97,134 @@ def pad(motions, chunk):
 
 def make_model(keras, old_weights, mode, chunk, seed):
     keras.utils.set_random_seed(seed)
-    ops=keras.ops
-    pairs=keras.Input((None,51),name='pair_features')
-    inputs={'pair_features':pairs}
-    if mode!='control':
-        motion=keras.Input((None,1),name='motion'); inputs['motion']=motion
-        valid=ops.not_equal(motion,-999.)
-        # Pack consecutive samples as channels without dropping acceleration values.
-        blocks=keras.layers.Reshape((-1,chunk))(ops.where(valid,motion,0.))
-        mask=ops.any(keras.layers.Reshape((-1,chunk))(valid),axis=-1)
-        seq=keras.layers.LSTM(64,return_sequences=True,name='gm_lstm')(blocks,mask=mask)
-        enc=ops.max(ops.where(ops.expand_dims(mask,-1),seq,-1e9),axis=1)
+    ops = keras.ops
+
+    pairs = keras.Input((None, 51), name='pair_features')
+    observed = keras.Input((None, 51), name='pair_observed')
+
+    inputs = {
+        'pair_features': pairs,
+        'pair_observed': observed,
+    }
+
+    # Explicit elementwise masking. A standard Keras Masking layer would
+    # mask timesteps, not individual feature values.
+    is_observed = ops.greater(observed, 0.5)
+    masked_pairs = ops.where(
+        is_observed,
+        pairs,
+        ops.zeros_like(pairs),
+    )
+    unknown = ops.cast(
+        ops.logical_not(is_observed),
+        pairs.dtype,
+    )
+
+    if mode != 'control':
+        motion = keras.Input((None, 1), name='motion')
+        inputs['motion'] = motion
+
+        valid = ops.not_equal(motion, -999.)
+
+        # Pack consecutive samples as channels without dropping values.
+        blocks = keras.layers.Reshape((-1, chunk))(
+            ops.where(valid, motion, 0.)
+        )
+        mask = ops.any(
+            keras.layers.Reshape((-1, chunk))(valid),
+            axis=-1,
+        )
+
+        seq = keras.layers.LSTM(
+            64,
+            return_sequences=True,
+            name='gm_lstm',
+        )(blocks, mask=mask)
+
+        enc = ops.max(
+            ops.where(ops.expand_dims(mask, -1), seq, -1e9),
+            axis=1,
+        )
+
         # Broadcast each GM embedding to every building in its group.
-        enc=ops.expand_dims(enc,1)+ops.zeros_like(pairs[:,:,:1])
+        enc = (
+            ops.expand_dims(enc, 1)
+            + ops.zeros_like(masked_pairs[:, :, :1])
+        )
     else:
-        enc=ops.repeat(ops.zeros_like(pairs[:,:,:1]),64,axis=-1)
-    h=keras.layers.Concatenate(name='fusion')([pairs,enc])
-    h=keras.layers.Dense(64,activation='relu',name='head1')(h)
-    h=keras.layers.Dense(32,activation='relu',name='head2')(h)
-    y=keras.layers.Dense(1,activation='softplus',name='drift')(h)
-    model=keras.Model(inputs,y,name=mode+'_gm_grouped')
-    # Control and hybrid start at exactly the same pretrained MLP predictions.
-    model.get_layer('head1').set_weights([np.pad(old_weights[0],((0,64),(0,0))),old_weights[1]])
-    model.get_layer('head2').set_weights(old_weights[2:4]); model.get_layer('drift').set_weights(old_weights[4:6])
-    model.compile(optimizer=keras.optimizers.Adam(.001 if mode=='raw' else .0003),loss='mse')
+        enc = ops.repeat(
+            ops.zeros_like(masked_pairs[:, :, :1]),
+            64,
+            axis=-1,
+        )
+
+    h = keras.layers.Concatenate(name='fusion')(
+        [masked_pairs, enc, unknown]
+    )
+    h = keras.layers.Dense(
+        64, activation='relu', name='head1'
+    )(h)
+    h = keras.layers.Dense(
+        32, activation='relu', name='head2'
+    )(h)
+    y = keras.layers.Dense(
+        1, activation='softplus', name='drift'
+    )(h)
+
+    model = keras.Model(inputs, y, name=mode + '_gm_grouped')
+
+    # Additional inputs:
+    #   64 raw-GM embedding values
+    #   51 feature-unknown indicators
+    #
+    # Start both branches at zero contribution, preserving the original
+    # MLP predictions on the sanitized, mode-filtered feature inputs.
+    model.get_layer('head1').set_weights([
+        np.pad(old_weights[0], ((0, 64 + 51), (0, 0))),
+        old_weights[1],
+    ])
+    model.get_layer('head2').set_weights(old_weights[2:4])
+    model.get_layer('drift').set_weights(old_weights[4:6])
+
+    model.compile(
+        optimizer=keras.optimizers.Adam(
+            .001 if mode == 'raw' else .0003
+        ),
+        loss='mse',
+    )
     return model
 
 
-def batch(d,ids,mode):
-    x={'pair_features':d['x'][ids].copy()}
-    if mode=='raw': x['pair_features'][:,:,40:47]=0 # 39 original + T1 + four extra building features
-    else: x['pair_features'][:,:,42:47]=0 # retain PGA and PSa(T1), exclude five other periods
-    if mode!='control': x['motion']=pad([d['motions'][i] for i in ids],d['chunk'])
+def batch(d, ids, mode):
+    features = d['x'][ids].copy()
+    observed = d['observed'][ids].copy()
+
+    if mode == 'raw':
+        # Preserve the original feature-selection behavior.
+        excluded = slice(40, 47)
+    else:
+        # Retain PGA and PSa(T1), exclude five other periods.
+        excluded = slice(42, 47)
+
+    features[:, :, excluded] = 0.
+    observed[:, :, excluded] = 0.
+
+    # Keep all unavailable values zero in standardized space.
+    features = np.where(observed > 0.5, features, 0.).astype(
+        np.float32
+    )
+
+    x = {
+        'pair_features': features,
+        'pair_observed': observed,
+    }
+
+    if mode != 'control':
+        x['motion'] = pad(
+            [d['motions'][i] for i in ids],
+            d['chunk'],
+        )
+
     return x
 
 
@@ -105,7 +246,7 @@ def run(keras,data,mode,out,a,weights,old):
         np.testing.assert_allclose(before,expected,rtol=2e-5,atol=2e-6)
         if mode=='hybrid':
             # Test nonzero raw branch to actually exercise masking.
-            h=model.get_layer('head1'); w,b=h.get_weights(); test=w.copy(); test[51:]=.01; h.set_weights([test,b])
+            h=model.get_layer('head1'); w,b=h.get_weights(); test=w.copy(); test[51:115] = .01; h.set_weights([test,b])
             p=np.asarray(model.predict_on_batch(x)); xp=dict(x); xp['motion']=np.pad(x['motion'],((0,0),(0,a.chunk*3),(0,0)),constant_values=-999)
             np.testing.assert_allclose(p,model.predict_on_batch(xp),rtol=2e-5,atol=2e-6); h.set_weights([w,b])
         print(f'{mode}: initial predictions match J1 44_single',flush=True)
@@ -152,13 +293,67 @@ def main():
     p.add_argument('--cache',type=Path,default=I3); p.add_argument('--audit-only',action='store_true')
     a=p.parse_args()
     if min(a.epochs,a.eval_every,a.gm_batch,a.chunk)<1: p.error('Positive settings required')
-    data,_=load_data(a.cache); xtr,xdv,mean,std=standardize(data['train'][1],data['dev'][1])
-    cfg=json.loads((a.checkpoint/'model_config.json').read_text())
-    if cfg['mode']!='44_single' or cfg['zeroed_slots']!=MODES['44_single'] or cfg['original_test_used'] is not False: raise ValueError('Expected J1 44_single checkpoint')
-    np.testing.assert_allclose(mean,cfg['normalization_mean'],rtol=1e-8,atol=1e-10); np.testing.assert_allclose(std,cfg['normalization_std'],rtol=1e-8,atol=1e-10)
-    rec=pd.read_csv(DATA/'records.csv').set_index('record_id')
-    if not rec.index.is_unique: raise ValueError('Duplicate records')
-    grouped={s:group_data(data[s][0],x,rec,a.chunk) for s,x in [('train',xtr),('dev',xdv)]}
+    data, _ = load_data(a.cache)
+
+    cfg = json.loads(
+        (a.checkpoint / 'model_config.json').read_text()
+    )
+    if (
+        cfg['mode'] != '44_single'
+        or cfg['zeroed_slots'] != MODES['44_single']
+        or cfg['original_test_used'] is not False
+    ):
+        raise ValueError('Expected J1 44_single checkpoint')
+
+    # Reuse checkpoint statistics to retain the pretrained input scale.
+    mean = np.asarray(
+        cfg['normalization_mean'], dtype=np.float64
+    )
+    std = np.asarray(
+        cfg['normalization_std'], dtype=np.float64
+    )
+
+    xtr, observed_tr = normalize_with_mask(
+        data['train'][1], mean, std
+    )
+    xdv, observed_dv = normalize_with_mask(
+        data['dev'][1], mean, std
+    )
+
+    rec = pd.read_csv(
+        DATA / 'records.csv'
+    ).set_index('record_id')
+    if not rec.index.is_unique:
+        raise ValueError('Duplicate records')
+
+    grouped = {
+        'train': group_data(
+            data['train'][0],
+            xtr,
+            observed_tr,
+            rec,
+            a.chunk,
+        ),
+        'dev': group_data(
+            data['dev'][0],
+            xdv,
+            observed_dv,
+            rec,
+            a.chunk,
+        ),
+    }
+
+    for split, observed in (
+        ('train', observed_tr),
+        ('dev', observed_dv),
+    ):
+        missing = int((observed == 0).sum())
+        print(
+            f'{split}: {missing:,}/{observed.size:,} '
+            'unknown feature values masked '
+            '(before mode-specific exclusions)',
+            flush=True,
+        )
     for s,d in grouped.items(): print(f'{s}: {len(d["gms"])} raw GMs, {len(d["frame"]):,} pairs, lengths {min(map(len,d["motions"]))}..{max(map(len,d["motions"]))}',flush=True)
     print(f'Each epoch: {int(np.ceil(len(grouped["train"]["gms"])/a.gm_batch))} updates; all real pairs included, missing pair masked.',flush=True)
     if a.audit_only: return
