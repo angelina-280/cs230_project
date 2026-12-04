@@ -496,6 +496,47 @@ def evaluate_twohead(model, samples, dataset):
     from scipy.stats import spearmanr
 
     predictions = model.predict(dataset, verbose=0)
+    # TEMPORARY 
+    layer_names = [
+        "gm_lstm_1",
+        "shared_dense",
+        "guan_idr_hidden",
+        "smc_interval_drift_hidden",
+    ]
+
+    probe = tf.keras.Model(
+        inputs=model.inputs,
+        outputs=[
+            model.get_layer(name).output
+            for name in layer_names
+        ],
+    )
+
+    # Reuse the dataset, but pass only model inputs to the probe.
+    inputs_only = dataset.map(
+        lambda inputs, targets, weights: inputs
+    )
+
+    activations = probe.predict(inputs_only, verbose=0)
+
+    print("\n===== INTERNAL ACTIVATION DIAGNOSTICS =====")
+
+    for name, values in zip(layer_names, activations):
+        values = np.asarray(values)
+
+        print(f"\n{name}:")
+        print("  Shape:", values.shape)
+        print("  All finite:", bool(np.isfinite(values).all()))
+        print("  Fraction exactly zero:", float(np.mean(values == 0)))
+        print(
+            "  Median feature range across samples:",
+            float(np.median(np.ptp(values, axis=0))),
+        )
+        print(
+            "  Maximum feature range across samples:",
+            float(np.max(np.ptp(values, axis=0))),
+        )
+        # TEMPORARY
     metrics = {}
 
     for source, head in HEADS.items():
@@ -602,7 +643,7 @@ def evaluate_twohead(model, samples, dataset):
                 rho = float(spearmanr(p, y).correlation)
                 if np.isfinite(rho):
                     correlations.append(rho)
-                    
+
         if candidate_counts:
             counts = np.asarray(candidate_counts)
             ranges = np.asarray(prediction_ranges)
