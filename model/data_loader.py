@@ -384,7 +384,71 @@ def make_dataset(samples, params, shuffle):
         """
         for s in samples:
             # Convert the acceleration sequence to shape (time_steps, 1)
-            motion = get_motion(s)[:, None]
+            from fractions import Fraction
+            from scipy.signal import resample_poly
+
+            motion = np.asarray(get_motion(s), dtype=np.float32)
+
+            if motion.ndim == 2 and motion.shape[1] == 1:
+                motion = motion[:, 0]
+
+            if (
+                motion.ndim != 1
+                or len(motion) < 2
+                or not np.isfinite(motion).all()
+                or np.any(motion == PAD_VALUE)
+            ):
+                raise ValueError(
+                    f"Invalid motion: {s.get('record_id')}"
+                )
+
+            target_dt = float(params.target_dt)
+            source = s.get("dataset_source")
+
+            if source == "Guan":
+                # Must match Guan's processed manifest.
+                original_dt = float(params.guan_dt)
+            elif source == "SMC":
+                original_dt = float(s["dt"])
+            else:
+                raise ValueError(
+                    f"Unsupported dataset source: {source!r}"
+                )
+
+            if (
+                not np.isfinite(original_dt)
+                or original_dt <= 0
+                or not np.isfinite(target_dt)
+                or target_dt <= 0
+            ):
+                raise ValueError("Invalid motion timestep")
+
+            if not np.isclose(
+                original_dt, target_dt, rtol=0, atol=1e-9
+            ):
+                ratio = (
+                    Fraction(str(original_dt))
+                    / Fraction(str(target_dt))
+                )
+
+                if max(
+                    ratio.numerator, ratio.denominator
+                ) > 10000:
+                    raise ValueError(
+                        f"Unreasonable resampling ratio: "
+                        f"{original_dt} -> {target_dt}"
+                    )
+
+                motion = resample_poly(
+                    motion,
+                    up=ratio.numerator,
+                    down=ratio.denominator,
+                ).astype(np.float32)
+
+            if not np.isfinite(motion).all():
+                raise ValueError("Invalid resampled motion")
+
+            motion = motion[:, None]
             # Convert structural parameters and target IDR to float32
             struct = np.asarray(s["struct"], dtype=np.float32)
             drift = np.array([s["drift"]], dtype=np.float32)
@@ -439,4 +503,12 @@ def make_dataset(samples, params, shuffle):
     )
 
     # Prepare upcoming batches while the model processes the current batch
+    n_batches = (
+        len(samples) + params.batch_size - 1
+    ) // params.batch_size
+
+    ds = ds.apply(
+        tf.data.experimental.assert_cardinality(n_batches)
+    )
+
     return ds.prefetch(tf.data.AUTOTUNE)

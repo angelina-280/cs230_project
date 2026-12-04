@@ -33,7 +33,7 @@ import utils
 from evaluate import evaluate
 from model.data_loader import load_samples, make_dataset
 from model.net import build_model
-
+from model.structural_encoder import StructuralEncoder
 
 def save_json(path, values):
     with Path(path).open("w", encoding="utf-8") as stream:
@@ -132,11 +132,34 @@ def main():
     logging.info("Random seed: %d", args.seed)
 
     # Uses exactly the same multi-source loading as your base trainer.
-    train_samples = load_samples("train", params)
-    dev_samples = load_samples("dev", params)
+    encoder = StructuralEncoder(params.guan_normalization)
+
+    # Archive the normalization used by this run.
+    (model_dir / "structural_normalization.json").write_bytes(
+        encoder.path.read_bytes()
+    )
+
+    train_samples = load_samples(
+        "train",
+        params,
+        struct_encoder=encoder,
+    )
+    dev_samples = load_samples(
+        "dev",
+        params,
+        struct_encoder=encoder,
+    )
 
     audit_samples(train_samples, params, "train")
     audit_samples(dev_samples, params, "dev")
+
+    # Globally mix sample metadata across Guan and SMC before
+    # loading acceleration histories into the bounded shuffle buffer.
+    rng = np.random.default_rng(args.seed)
+    order = rng.permutation(len(train_samples))
+    train_samples = [
+        train_samples[int(index)] for index in order
+    ]
 
     # Shuffles the combined sample collection across all sources.
     train_ds = make_dataset(
