@@ -477,6 +477,16 @@ def build_twohead_model(params):
 
 
 def evaluate_twohead(model, samples, dataset):
+    """
+    Evaluate regression and GM-ranking performance separately by source.
+
+    Ranking:
+        Groups samples by source and building.
+        Compares candidate records within the supplied split only.
+        Excludes buildings with fewer than two candidate records.
+    """
+    from scipy.stats import spearmanr
+
     predictions = model.predict(dataset, verbose=0)
     metrics = {}
 
@@ -487,31 +497,117 @@ def evaluate_twohead(model, samples, dataset):
             if sample["dataset_source"] == source
         ]
 
+        if not indices:
+            raise ValueError(f"No evaluation samples for {source}")
+
+        source_samples = [samples[index] for index in indices]
+
         truth = np.asarray(
-            [samples[index]["drift"] for index in indices],
+            [sample["drift"] for sample in source_samples],
             dtype=np.float64,
         )
-
         predicted = np.asarray(
             predictions[head], dtype=np.float64
         ).reshape(-1)[indices]
 
-        if not np.isfinite(predicted).all():
+        if (
+            not np.isfinite(truth).all()
+            or not np.isfinite(predicted).all()
+        ):
             raise ValueError(
-                f"Nonfinite predictions for {source}"
+                f"Nonfinite targets or predictions for {source}"
             )
 
         error = predicted - truth
+        mse = float(np.mean(error ** 2))
+        mae = float(np.mean(np.abs(error)))
+
+        # Source is included explicitly to avoid cross-source ID collisions.
+        groups = {}
+        seen_pairs = set()
+
+        for index, sample in enumerate(source_samples):
+            building_key = (
+                source,
+                sample["building_id"],
+            )
+            pair_key = (
+                source,
+                sample["building_id"],
+                sample["record_id"],
+            )
+
+            if pair_key in seen_pairs:
+                raise ValueError(
+                    f"Duplicate building/record pair: {pair_key}"
+                )
+
+            seen_pairs.add(pair_key)
+            groups.setdefault(building_key, []).append(index)
+
+        hits = []
+        top3 = []
+        correlations = []
+        singleton_count = 0
+
+        for group_indices in groups.values():
+            if len(group_indices) < 2:
+                singleton_count += 1
+                continue
+
+            p = predicted[group_indices]
+            y = truth[group_indices]
+
+            # Same governing-GM definition as your original evaluator.
+            # Exact ties use the first maximum in sample order.
+            actual_governing = int(np.argmax(y))
+            predicted_governing = int(np.argmax(p))
+
+            predicted_order = np.argsort(
+                -p, kind="stable"
+            )
+
+            hits.append(
+                predicted_governing == actual_governing
+            )
+            top3.append(
+                actual_governing in predicted_order[:3]
+            )
+
+            # Spearman is undefined for constant vectors.
+            if np.ptp(p) > 0 and np.ptp(y) > 0:
+                rho = float(spearmanr(p, y).correlation)
+                if np.isfinite(rho):
+                    correlations.append(rho)
 
         metrics[source] = {
+            # "loss" here is this source's unweighted evaluation MSE,
+            # not the combined two-head training loss.
+            "loss": mse,
+            "mae": mae,
+            "governing_acc": (
+                float(np.mean(hits)) if hits else None
+            ),
+            "top3_acc": (
+                float(np.mean(top3)) if top3 else None
+            ),
+            "spearman": (
+                float(np.mean(correlations))
+                if correlations else None
+            ),
+
+            # Retain keys expected by the existing trainer.
+            "mse": mse,
             "target": (
                 "max_individual_story_idr"
                 if source == "Guan"
                 else SMC_TARGET
             ),
             "n_samples": len(indices),
-            "mse": float(np.mean(error ** 2)),
-            "mae": float(np.mean(np.abs(error))),
+            "n_buildings": len(groups),
+            "n_ranking_buildings": len(hits),
+            "n_spearman_buildings": len(correlations),
+            "n_singleton_buildings": singleton_count,
         }
 
     return metrics
@@ -597,6 +693,12 @@ def main():
 
     validate_samples(train_samples, "train", params)
     validate_samples(dev_samples, "dev", params)
+
+    # Mix source metadata globally before the dataset loads motion arrays.
+    # Keep the existing bounded tf.data shuffle for subsequent epochs.
+    rng = np.random.default_rng(args.seed)
+    order = rng.permutation(len(train_samples))
+    train_samples = [train_samples[int(i)] for i in order]
 
     logging.info(
         "SMC story count and individual-story heights "
