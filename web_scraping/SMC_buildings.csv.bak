@@ -1,0 +1,203 @@
+Identifier,Material,Story Heights - ft,Bay Size (x) - ft,Bay Size (y) - ft,Number of Bays (x),Number of Bays (y),Type of LFRS,Floor DL - psf,Roof DL - psf,Fundamental Period - s
+SMC-1,Concrete,12.416666666666666,170.83333333333334,16,1,5,Shear Wall,Unknown,Unknown,Unknown
+SMC-2,Steel,"[18.75, 18.75]",35,35,4,5,MRF,Unknown,Unknown,Unknown
+SMC-3,Steel,"[16.5, 12.25, 12.25, 12.25, 12.25, 12.25, 13]",26.333333333333332,16.666666666666668,2,2,MRF,Unknown,Unknown,Unknown
+SMC-4,Concrete,"[13, 13, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, ]",24,15.5,10,5,Shear Wall,Unknown,Unknown,Unknown
+SMC-5,Steel,"[18.75, 18.75, 18.75, 17, 17, 17, 21.33, 18.75, 18.75, 17]",31.5,31.5,8,7,MRF,Unknown,Unknown,Unknown
+SMC-6,Steel,"[20, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 12, 11]",35,34.5,18,19,MRF,Unknown,Unknown,Unknown
+SMC-7,Concrete,12,24.4375,24.4375,4,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-8,Concrete,"[14, 11.33, 11.33, 11.33]",13,12.916666666666666,23,12,Shear Wall,Unknown,Unknown,Unknown
+SMC-9,Timber,12.33,24,24,16,16,Shear Wall,Unknown,Unknown,Unknown
+SMC-10,Steel,"[16.5, 16, 18]",20,20,12,9,Braced Frames,Unknown,Unknown,Unknown
+SMC-11,Steel ,"[15, 15, 15]",24,24.5,15,15,MRF,Unknown,Unknown,Unknown
+SMC-12,Steel,"[16, 12, 12, 12, 12]",25,25,4,4,Braced Frames,Unknown,Unknown,Unknown
+SMC-13,Steel,"[24, 16, 16, 16, 16, 16, 16]",27,32.9375,12,12,MRF,Unknown,Unknown,Unknown
+SMC-14,Steel,"[17, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5]",30.33,23.2,9,10,MRF,Unknown,Unknown,Unknown
+SMC-15,Steel,"[15.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 15.5]",30,30,8,9,MRF,Unknown,Unknown,Unknown
+SMC-16,Steel,"[16, 16, 15, 15, 15, 15]",29,25.972222222222225,12,16,Braced Frames,Unknown,Unknown,Unknown
+SMC-17,Steel,"[18, 18, 18, 16, 16, 16, 16, 16, 19, 15, 14]",29,26,19,20,MRF,Unknown,Unknown,Unknown
+SMC-18,Concrete,"[18.5, 17]",303.2083333333333,64,2,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-19,Concrete,"[15, 15, 10.33, 13, 13, 13, 13, 13, 13, 13, 15.58]",147,77,2,2,Shear Wall,Unknown,Unknown,Unknown
+SMC-20,Concrete,"[15, 13.5]",26,21.666666666666668,32,28,MRF,Unknown,Unknown,Unknown
+SMC-21,Steel,15,25,25,3,2,Braced Frames,Unknown,Unknown,Unknown
+SMC-22,Concrete,"[13, 11.17, 11.17, 11.17, 11.17, 11.17]",12,20.33,9,11,Shear Wall,Unknown,Unknown,Unknown
+SMC-23,Steel,"[16.5, 19]",38,38,6,7,Braced Frames,Unknown,Unknown,Unknown
+SMC-24,Steel,"[20, 20, 20, 20, 20, 20, 13 ,12]",42.42640687119285,42.42640687119285,2,2,Braced Frames,Unknown,Unknown,Unknown
+SMC-25,Steel,"[18, 18.83]",28,31,2,2,MRF,Unknown,Unknown,Unknown
+SMC-26,Concrete,"[12.38, 12.38, 12.38, 12.38]",22,18,8,14,Shear Wall,Unknown,Unknown,Unknown
+SMC-27,Concrete,"[14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5]",27.166666666666668,27.3,9,5,MRF,Unknown,Unknown,Unknown
+SMC-28,Steel,"[15, 15, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 15]",30,27,4,4,Braced Frames,Unknown,Unknown,Unknown
+SMC-29,Steel,"[15.5, 15.5, 15.5, 15.5, 15.5, 15.5]",29,29,8,8,MRF,Unknown,Unknown,Unknown
+SMC-30,Steel,"[16, 14, 14, 14, 14]",23,23,4,4,Braced Frames,Unknown,Unknown,Unknown
+SMC-31,Steel,"[15, 15, 15, 15]",27.03125,26.75,8,10,MRF,Unknown,Unknown,Unknown
+SMC-32,Steel,"[15, 15, 15, 15]",36,36,10,8,MRF,Unknown,Unknown,Unknown
+SMC-33,Steel,"[12.58, 12.42, 13.75, 13.75, 13.75, 13.75, 13.75]",28,31,6,6,MRF,Unknown,Unknown,Unknown
+SMC-34,Steel,28.83,21.09090909090909,22.5,22,8,MRF,Unknown,Unknown,Unknown
+SMC-35,Steel,"[15.58, 13, 12.75]",24,26.4,12,10,MRF,Unknown,Unknown,Unknown
+SMC-36,Concrete,"[13.5, 15.17]",33,30,6,8,Shear Wall,Unknown,Unknown,Unknown
+SMC-37,Steel,"[17, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 20.63]",28.648148148148145,27.19,28,27,MRF,Unknown,Unknown,Unknown
+SMC-38,Steel,"[15, 15, 15, 12.5 12.5, 12.5]",19.77,19.21875,10,13,MRF,Unknown,Unknown,Unknown
+SMC-39,Timber,"[8.92, 9, 8.17]",48,48,6,3,Shear Wall,Unknown,Unknown,Unknown
+SMC-40,Steel,"[17.5, 17.5, 17.5, 18]",30,30,8,20,Braced Frames,Unknown,Unknown,Unknown
+SMC-41,Concrete,110.6,20,33.666666666666664,24,13,Shear Wall,Unknown,Unknown,Unknown
+SMC-42,Steel,"[16, 15, 17]",28,25.6,15,12,Braced Frames,Unknown,Unknown,Unknown
+SMC-43,Steel,"[16, 15, 17]",28,25.6,15,12,Braced Frames,Unknown,Unknown,Unknown
+SMC-44,Steel,"[14.5, 14]",28.555555555555557,31.25,24,21,MRF,Unknown,Unknown,Unknown
+SMC-45,Steel,"[19.5, 14.5]",32,32,10,10,MRF,Unknown,Unknown,Unknown
+SMC-46,Steel,"[17.5, 17.5, 17.5, 17.5, 22]",29,29,28,20,Braced Frames,Unknown,Unknown,Unknown
+SMC-47,Concrete,"[13.75, 9, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5]",16.458333333333332,20,20,1,Shear Wall,Unknown,Unknown,Unknown
+SMC-48,Steel,"[14.46, 14.94, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5]",13,15,14,10,Braced Frames,Unknown,Unknown,Unknown
+SMC-49,Steel,"[12, 10.5, 12, 14, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 10.17, 14]",5.75,5.75,38,26,MRF,Unknown,Unknown,Unknown
+SMC-50,Concrete,"[18, 16, 11.46]",224.79166666666669,64,2,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-51,Steel,"[14.33, 14.33]",25,25,8,7,Braced Frames,Unknown,Unknown,Unknown
+SMC-52,Steel,"[17.5, 13, 13, 13, 13, 13]",20,20,10,10,MRF,Unknown,Unknown,Unknown
+SMC-53,Concrete,"[10, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67]",28.33,36.33,12,16,Shear Wall,Unknown,Unknown,Unknown
+SMC-54,Concrete,"[13.5, 8.71, 8.71, 8.71, 8.71, 8.71, 8.67]",18.75,20.33,7,6,MRF,Unknown,Unknown,Unknown
+SMC-55,Steel,"[15, 16, 16, 16, 16, 16, 16]",27.08,27.822916666666668,27,23,MRF,Unknown,Unknown,Unknown
+SMC-56,Concrete,"[15, 12, 12]",30,31.472222222222225,14,12,MRF,Unknown,Unknown,Unknown
+SMC-57,Concrete,"[15.75, 13.5, 13.5, 13.5, 13.5]",38,76,5,2,Shear Wall,Unknown,Unknown,Unknown
+SMC-58,Steel,"[15, 14, 14]",29,22,4,4,Braced Frames,Unknown,Unknown,Unknown
+SMC-59,Steel,"[17, 17, 15.5, 15.5, 15.5, 15.5]",100.66666666666667,100.67,6,6,Shear Wall,Unknown,Unknown,Unknown
+SMC-60,Steel ,"[24, 13.08, 13.08, 13.08, 13.08, 13.08, 13.08, 13.08, 13.08, 13.08, 13.08, 24]",19.515151515151516,18.416666666666668,22,12,MRF,Unknown,Unknown,Unknown
+SMC-61,Steel,"[16, 16]",26.857142857142858,84,6,2,Braced Frames,Unknown,Unknown,Unknown
+SMC-62,Concrete,"[19.33, 9.5, 10.5, 15, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 10.5, 10.5, 10.5, 11.5, 14]",24.33,22,4,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-63,Concrete,"[19, 19, 27.5]",30.555555555555557,36.42361111111111,19,24,MRF,Unknown,Unknown,Unknown
+SMC-64,Concrete,"[11, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67]",22.67,31.5,11,22,Shear Wall,Unknown,Unknown,Unknown
+SMC-65,Steel,"[20, 14, 15, 15, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 25, 19]",57,70,2,2,Braced Frames,Unknown,Unknown,Unknown
+SMC-66,Steel / Concrete,"[23, 15, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13.5, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13.5, 13, 13, 13, 13, 13, 13, 13.5]",187.37254901960785,121,2,2,MRF,Unknown,Unknown,Unknown
+SMC-67,Concrete,"[11, 10, 10, 10, 10, 10]",72,32.5,2,6,Shear Wall,Unknown,Unknown,Unknown
+SMC-68,Concrete,"[12, 11, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5]",19,20,8,8,Shear Wall,Unknown,Unknown,Unknown
+SMC-69,Steel,"[16, 16, 16, 13, 13, 13, 13, 14]",48,48,4,4,Braced Frames,Unknown,Unknown,Unknown
+SMC-70,Steel / Concrete,"[15, 15]",30,30,4,6,Braced Frames,Unknown,Unknown,Unknown
+SMC-71,Steel / Concrete,"[16.5, 14.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.83]",16,16,4,5,MRF,Unknown,Unknown,Unknown
+SMC-72,Concrete,"[13.96, 8.42, 8.42, 8.42, 8.42, 8.42, 8.42, 8.42, 8.42, 8.42, 10.92, 14.25]",29,34,3,6,Shear Wall,Unknown,Unknown,Unknown
+SMC-73,Steel,"[14.5, 14, 14.5, 13.5, 13, 14.08]",27,22,11,10,Braced Frames,Unknown,Unknown,Unknown
+SMC-74,Concrete,"[12, 13, 12, 13]",15,30,8,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-75,Concrete,"[13, 12, 12]",24,24,16,5,Shear Wall,Unknown,Unknown,Unknown
+SMC-76,Steel,"[15, 8, 9, 13.5]",24,24,14,13,MRF,Unknown,Unknown,Unknown
+SMC-77,Concrete,"[13, 13, 13, 13]",25.77,25.77,10,10,Shear Wall,Unknown,Unknown,Unknown
+SMC-78,Timber,11.75,12,0,1,0,Shear Wall,Unknown,Unknown,Unknown
+SMC-79,Concrete,10,48.64,40.44,11,9,Shear Wall,Unknown,Unknown,Unknown
+SMC-80,Timber,14,65,34.48275862068966,20,29,Shear Wall,Unknown,Unknown,Unknown
+SMC-81,Concrete,18,26,32.5,10,8,Shear Wall,Unknown,Unknown,Unknown
+SMC-82,Steel,"[13.67, 12.92]",21.356060606060606,21,3,5,Braced Frames,Unknown,Unknown,Unknown
+SMC-83,Concrete,30,20,18,10,32,Shear Wall,Unknown,Unknown,Unknown
+SMC-84,Concrete,"[17.83, 16.5, 16.5, 15.5]",16,16,8,8,Shear Wall,Unknown,Unknown,Unknown
+SMC-85,Steel,"[15.5, 15.5, 15.5]",25,25,8,6,Braced Frames,Unknown,Unknown,Unknown
+SMC-86,Concrete,"[13, 13, 13, 13, 14]",17.5,17.5,32,32,MRF,Unknown,Unknown,Unknown
+SMC-87,Concrete,25,18,13.75,4,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-88,Steel,15.5,24,26,8,7,Braced Frames,Unknown,Unknown,Unknown
+SMC-89,Steel,"[15, 16]",28,28,29,23,MRF,Unknown,Unknown,Unknown
+SMC-90,Steel,"[15, 15, 15]",28,28,10,10,Braced Frames,Unknown,Unknown,Unknown
+SMC-91,Steel,"[16, 16]",28,28,30,29,MRF,Unknown,Unknown,Unknown
+SMC-92,Steel,"[18.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5]",30,30,11,3,MRF,Unknown,Unknown,Unknown
+SMC-93,Steel,"[16,13.5, 13.5, 13.5, 13.5]",28,28,7,8,Braced Frames,Unknown,Unknown,Unknown
+SMC-94,Steel,"[16,13.5, 13.5, 13.5, 13.5]",28,28,7,8,Braced Frames,Unknown,Unknown,Unknown
+SMC-95,Steel,"[16.17, 16.17, 16.17]",20,20,12,12,Braced Frames,Unknown,Unknown,Unknown
+SMC-96,Steel,"[13.5, 13.5, 12, 12]",24.595238095238095,14.132,14,16,MRF,Unknown,Unknown,Unknown
+SMC-97,Steel,"[15, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5]",28,30,4,4,Braced Frames,Unknown,Unknown,Unknown
+SMC-98,Timber,"[9, 8.17]",12,0,7,0,Shear Wall,Unknown,Unknown,Unknown
+SMC-99,Steel,"[15, 15, 15]",24.5,28.4,12,10,MRF,Unknown,Unknown,Unknown
+SMC-100,Timber,"[10, 10, 10, 10]",24.33,24.33,4,5,Shear Wall,Unknown,Unknown,Unknown
+SMC-101,Steel,"[16, 19.5, 12]",30,35,49,40,MRF,Unknown,Unknown,Unknown
+SMC-102,Concrete,"[13.42, 13.42, 13.5, 14.42]",21.02,24.118055555555557,7,6,Shear Wall,Unknown,Unknown,Unknown
+SMC-103,Steel,"[15, 15, 15]",32,32,18,21,MRF,Unknown,Unknown,Unknown
+SMC-104,Concrete,33,16,16,4,6,Shear Wall,Unknown,Unknown,Unknown
+SMC-105,Steel,"[13.5, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13]",22.375,25.555555555555557,8,11,Shear Wall,Unknown,Unknown,Unknown
+SMC-106,Steel,"[13.5, 13, 13, 13]",19,15,20,14,MRF,Unknown,Unknown,Unknown
+SMC-107,Concrete,"[14, 9.5]",28,28,4,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-108,Concrete,"[16, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]",16,16,16,16,MRF,Unknown,Unknown,Unknown
+SMC-109,Concrete,"[14.33, 12.17, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 10.5, 10.5, 9.5, 10.5, 10.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 10.5, 10.5, 9.5, 10.5, 12.17, 10.5, 10.5, 10.5, 10.5, 10.5, 12.33, 9.82, 10.17, 9.82]",50.58,30.25,2,2,Shear Wall,Unknown,Unknown,Unknown
+SMC-110,Steel,"[17.5, 15, 15, 15, 15, 18]",27.5,27.5,12,11,Braced Frames,Unknown,Unknown,Unknown
+SMC-111,Steel,"[13.5, 13.5, 14]",25,25,32,32,MRF,Unknown,Unknown,Unknown
+SMC-112,Concrete,"[16.58, 12.17, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 12.25, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 10.33, 12.5, 10.75, 10.75, 10.75, 10.75, 10.75, 10.75, 10.75, 10.75, 10.75, 11.5, 12.25, 12.75]",30.33,47.16,4,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-113,Concrete,"[17.25, 15.42, 10.75, 10.75, 10.75, 10.75, 10.75, 10.75, 10.75, 10.75, 12, 11]",24.46,22.29,7,8,Shear Wall,Unknown,Unknown,Unknown
+SMC-114,Concrete,"[9.88, 9.88, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 10.5, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 9.67, 10.5, 12.17]",22.92,51.2,12,5,Shear Wall,Unknown,Unknown,Unknown
+SMC-115,Concrete,"[13.83, 11.67, 11.67, 11.67, 11.67, 11.67]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-116,Steel,"[12, 13, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 14]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-117,Concrete,"[12, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-118,Concrete,"[12.5, 12.5, 12.5, 12.5]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-119,Concrete,"15.5, 12.5, 12.5, 12.5, 12.5, 12.5]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-120,Masonry,"[12, 8.92, 8.92, 8.92, 8.92, 8.92, 8.92, 8.92]",26.5,37,8,2,Shear Wall,Unknown,Unknown,Unknown
+SMC-121,Concrete,"[17, 19, 15.5, 15.5, 15.5, 18]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-122,Concrete,"[12.5, 12.67]",Unknown,Unknown,Unknown,Unknown,Braced Frames,Unknown,Unknown,Unknown
+SMC-123,Concrete,"[12.5, 12.5, 12.5]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-124,Steel,"[15.58, 15.58, 15]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-125,Concrete,"[11.92, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.83, 24]",20,21.83,9,6,Shear Wall,Unknown,Unknown,Unknown
+SMC-126,Steel,"[12, 12, 15, 9, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-127,Steel,"[19, 14.5, 13.5, 13.5, 13.5, 13.5]",30,30,9,6,Braced Frames,Unknown,Unknown,Unknown
+SMC-128,Steel,"[14, 11, 11, 11, 13.5, 13.5, 13.5]",30,30,9,6,Braced Frames,Unknown,Unknown,Unknown
+SMC-129,Steel,"[18, 18, 15, 15, 15, 15]",30,30,16,8,Braced Frames,Unknown,Unknown,Unknown
+SMC-130,Steel,"[15, 16, 16, 16, 16, 16, 16]",35.22,29,9,11,MRF,Unknown,Unknown,Unknown
+SMC-131,Concrete,"[9.25, 9.08]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-132,Concrete,"[18.17, 13.5, 21.5, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 15.5]",28.95,30.81,4,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-133,Steel,"[17, 16, 17, 16, 23, 15, 15, 15, 15, 15, 15, 15, 15]",29,29,11,9,Braced Frames,Unknown,Unknown,Unknown
+SMC-134,Steel,"[19, 19, 19]",Unknown,Unknown,Unknown,Unknown,Braced Frames,Unknown,Unknown,Unknown
+SMC-135,Steel,"[18.25, 15.75, 16, 16, 16, 16",25,32,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-136,Steel,"[14.25, 12.83, 12.75, 12.75, 12.75, 12.75, 12.75, 12.75, 12.75, 12.75, 12.75, 12.75, 12.75, 12.75, 12.75, 13.17]",20,25,11,4,MRF,Unknown,Unknown,Unknown
+SMC-137,Timber,"[9.92, 13.5]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-138,Timber,"[9.92, 10.17]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-139,Concrete,"[18.67, 13.25, 12.75, 11.5]",27,22.13,7,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-140,Steel,"[12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 15.17]",35,20,8,6,Braced Frames,Unknown,Unknown,Unknown
+SMC-141,Concrete,"[8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67]",22.67,27,8,2,Shear Wall,Unknown,Unknown,Unknown
+SMC-142,Steel,"[17, 18, 17, 17, 14, 14, 14, 14, 17, 21]",29,29,13,9,MRF,Unknown,Unknown,Unknown
+SMC-143,Steel,"[15.67, 17, 17, 15, 15, 15, 17]",29,30.8,8,8,Braced Frames,Unknown,Unknown,Unknown
+SMC-144,Concrete,"[25.13, 25.13, 30.25, 12.56, 12.56, 12.56, 12.52, 12.52, 12.52, 12.52, 12.52, 12.52, 12.52, 21.08, 21.08, 21.08, 21.08, 14.58]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-145,Concrete,"[14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75, 14.75]",41.81,41.81,4,4,Shear Wall,Unknown,Unknown,Unknown
+SMC-146,Concrete,"[12.5, 13, 10.5, 12, 10.5, 11, 10.5, 10.5, 18, 9.75]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-147,Concrete,"[16.17, 9.33,  9.33, 9.67, 9.33,  9.33, 9.67,  9.33,  9.33, 9.33, 10, 9.33, 9.33]",29.54,23.3,6,5,Shear Wall,Unknown,Unknown,Unknown
+SMC-148,Steel,"[17, 13, 12, 12, 12]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-149,Concrete,"[13, 12, 12, 12, 12, 13]",20.71,20.71,3,4,Braced Frames,Unknown,Unknown,Unknown
+SMC-150,Steel,"[16, 13.5, 13.5, 13.25, 11]",Unknown,Unknown,Unknown,Unknown,Braced Frames,Unknown,Unknown,Unknown
+SMC-151,Steel,"[13, 13, 13, 13, 14, 12.83, 12.83, 12.83, 12.83, 12.83, 12.83, 12.83, 12.83, 13, 20]",21,50.33,16,3,MRF,Unknown,Unknown,Unknown
+SMC-152,Concrete,"[13.54, 21.54, 15.79, 14.54, 17]",60,63.29,2,2,Shear Wall,Unknown,Unknown,Unknown
+SMC-153,Steel,"[13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 13.33, 16.58, 8.67]",24,24,2,2,MRF,Unknown,Unknown,Unknown
+SMC-154,Concrete,"[26, 26, 26, 14, 119]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-155,Steel,"[20, 20, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14]",Unknown,Unknown,Unknown,Unknown,Braced Frames,Unknown,Unknown,Unknown
+SMC-156,Steel,"[15, 15, 15]",26,27.5,2,2,Braced Frames,Unknown,Unknown,Unknown
+SMC-157,Concrete,[20],Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-158,Concrete,"[15.75, 14.5, 16.25]",32,32,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-159,Concrete,"[16, 12.67, 12.67, 12.67, 12.67]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-160,Steel,"[15, 14]",30.5,26,Unknown,Unknown,Braced Frames,Unknown,Unknown,Unknown
+SMC-161,Concrete,"[11.25, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-162,Concrete,[11.75],Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-163,Masonry,[22],Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-164,Masonry,"[10, 8.67, 8.67, 8.67, 8.67]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-165,Timber,"[13, 13]",24,17,2,5,Shear Wall,Unknown,Unknown,Unknown
+SMC-166,Concrete,"[12.5, 12.5, 12.5, 12.5]",32,24.33,4,3,Shear Wall,Unknown,Unknown,Unknown
+SMC-167,Steel,[14.5],20,24,Unknown,Unknown,Braced Frames,Unknown,Unknown,Unknown
+SMC-168,Steel,"[17, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 12.67, 13.67, 18.25, 18.25, 18.25]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,2.19
+SMC-169,Unknown,"[12, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67, 8.67]",Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown
+SMC-170,Steel,"[36, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 12.58, 11.04]",10.17,10.17,23,23,MRF,Unknown,Unknown,3.8
+SMC-171,Concrete,"[11, 11, 11, 11, 11, 12]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-172,Steel,"[12, 12, 12, 12, 12, 13.47, 13.47, 13.47, 13.47, 13.47, 13.47, 13.47, 13.47, 13.47, 13.47, 13.47, 13.47, 13.47, 13.47, 13.47, 13, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,2.94
+SMC-173,Steel,"[13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,6.25
+SMC-174,Concrete,"[13.56, 13.56, 13.56, 13.56, 13.56, 13.56, 13.56, 13.56, 13.56, 13.56]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-175,Steel,"[37.33, 37.33, 37.83]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-176,Concrete,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown
+SMC-177,Steel,"[10, 10, 10, 10, 10, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5]",Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown
+SMC-178,Concrete,"[16, 12, 10, 10, 10, 10, 10, 10]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-179,Concrete,"[23.42, 27.08, 11.58, 11.67, 11.58, 11.67, 11.58, 11.67, 11.58, 11.67, 11.58, 11.67, 11.58, 11.67, 11.58, 11.67, 11.58, 11.67, 11.58, 10.33, 16.17]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-180,Concrete,"[12.5, 12.5, 12.5, 12.5]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-181,Concrete,"[14, 14, 14, 14, 14, 14]",Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown
+SMC-182,Concrete,"[11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 13.41, 13.41, 13.41, 13.41, 13.41, 13.41, 13.41, 13.41, 13.409, 13.409, 13.409, 13.409, 13.409, 13.409, 13.409, 13.409, 13.409, 13.409, 13.409, 13.409, 13.409, 13.409, 13.409]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,4.94
+SMC-183,Steel,"[16, 13.5, 13.5, 13.5, 13.5, 15, 15, 15, 15, 15, 15, 15, 15, 15, 11.5]",21.06,18.33,6,4,MRF,61,Unknown,Unknown
+SMC-184,Steel,"[13, 13, 13, 14]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-185,Concrete,"[16, 14, 14, 14, 14, 14, 14, 14, 14]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-186,Steel,"[11.5, 11.5, 11.5]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-187,Concrete,"[13.5, 12, 11.5]",Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown
+SMC-188,Unknown,"[13.75, 25, 17.5, 13.75, 13.75, 13.75, 13.75, 13.75, 21.25, 21.25, 21.25, 21.25, 21.25, 21.25, 23.75, 17.5]",Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown
+SMC-189,Timber,"[11, 11]",Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown
+SMC-190,Steel,"[13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 13.17, 14]",Unknown,Unknown,Unknown,Unknown,Braced Frames,Unknown,Unknown,Unknown
+SMC-191,Steel,"[11.75, 11.75, 11.75, 11.75]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-192,Steel,"[15.75, 13.75, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.25, 12.75, 10, 10]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-193,Concrete,"[16.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 16.5]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-194,Steel,"[14.5, 14]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-195,Steel,"[13.42, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 13.67]",15,15,11,11,MRF,Unknown,Unknown,2
+SMC-196,Concrete,"[17, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-197,Masonry,"[11.58, 14.08, 21.5, 13.83]",Unknown,Unknown,Unknown,Unknown,Shear Wall,Unknown,Unknown,Unknown
+SMC-198,Steel,"[20.58, 17.25, 17.25, 17.25, 17.25, 17.25, 17.75]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-199,Concrete,"[10.83, 10.83, 10.83, 10.83, 10.83, 10.83, 10.83, 10.83, 10.83, 10.83, 10.83]",Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown
+SMC-200,Concrete,"[18, 18, 18, 18, 13.08]",Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown,Unknown
+SMC-201,Steel,"[14.57, 14.57, 14.57, 14.57, 14.57, 14.57]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown
+SMC-202,Steel,"[16, 13.5, 13.5, 13.5, 14]",Unknown,Unknown,Unknown,Unknown,MRF,Unknown,Unknown,Unknown

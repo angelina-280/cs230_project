@@ -1,47 +1,46 @@
 """
-Update fundamental periods in an existing Excel workbook.
+Update fundamental periods directly in a CSV file.
 
 Usage:
-    python update_periods.py buildings_parameters.xlsx
+    python update_periods_csv.py buildings_parameters.csv
 
-Optional output filename:
-    python update_periods.py input.xlsx output.xlsx
+A backup is created before overwriting:
+    buildings_parameters.csv.bak
 
-Install:
-    pip install openpyxl
-
-Assumptions:
-    - Input dimensions are in feet; equations use meters.
-    - Story-height lists are summed.
-    - A single story-height number represents total building height.
-    - d is the smallest positive bay size across x and y.
-    - Only unambiguous Concrete MRF and Steel MRF systems use
-      the frame-specific equations.
-    - Other recognized materials use 0.09*h/sqrt(d).
-
-Note:
-    In the usual IS equation, d is the building base dimension
-    in the direction considered, not an individual bay size.
+Uses only Python's standard library.
 """
 
 import argparse
 import ast
+import csv
 import math
+import os
+import shutil
+import tempfile
 from pathlib import Path
-
-from openpyxl import load_workbook
 
 
 FT_TO_M = 0.3048
 
+REQUIRED_COLUMNS = [
+    "Material",
+    "Type of LFRS",
+    "Story Heights - ft",
+    "Bay Size (x) - ft",
+    "Bay Size (y) - ft",
+]
+
+PERIOD_COLUMN = "Fundamental Period - s"
+
 
 def parse_values(value):
-    """Read a number or a bracketed list of positive numbers."""
+    """Read a positive number or a bracketed list of positive numbers."""
     if value is None or isinstance(value, bool):
         return []
 
     if isinstance(value, str):
         value = value.strip()
+
         if not value or value.lower() == "unknown":
             return []
 
@@ -77,6 +76,7 @@ def calculate_period(material, lfrs, heights, bays_x, bays_y):
         return "Unknown", "Missing or invalid story heights"
 
     h = sum(heights) * FT_TO_M
+
     material = str(material or "").strip().lower()
     lfrs = str(lfrs or "").strip().lower()
 
@@ -88,15 +88,13 @@ def calculate_period(material, lfrs, heights, bays_x, bays_y):
         "moment-resisting frame",
     }
 
-    # Frame equations do not require bay dimensions.
     if material == "concrete" and is_mrf:
         return round(0.075 * h ** 0.75, 4), "Concrete MRF"
 
     if material == "steel" and is_mrf:
         return round(0.085 * h ** 0.75, 4), "Steel MRF"
 
-    # All other systems, including unknown materials, use
-    # the other/infilled equation.
+    # Use either bay direction, or both when available.
     bay_values = parse_values(bays_x) + parse_values(bays_y)
 
     if not bay_values:
@@ -109,106 +107,130 @@ def calculate_period(material, lfrs, heights, bays_x, bays_y):
     materials = {part.strip() for part in material.split("/")}
 
     if not materials <= known_materials:
-        reason = (
-            "Assumed other/infilled equation for unknown material; "
-            "minimum available bay size used"
-        )
+        reason = "Assumed other/infilled equation for unknown material"
     else:
-        reason = "Other system; minimum available bay size used"
+        reason = "Other/infilled equation"
 
     return round(period, 4), reason
 
 
-def update_workbook(input_file, output_file):
-    if input_file.resolve() == output_file.resolve():
-        raise ValueError("Use a different output filename to preserve the input.")
+def update_csv(path):
+    # utf-8-sig also handles CSV files exported by Excel with a UTF-8 BOM.
+    with path.open("r", encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
 
-    workbook = load_workbook(input_file)
+        if not reader.fieldnames:
+            raise ValueError("The CSV has no header row.")
 
-    # Prefer the original script's Buildings sheet.
-    sheet = (
-        workbook["Buildings"]
-        if "Buildings" in workbook.sheetnames
-        else workbook.active
-    )
+        original_headers = reader.fieldnames
+        headers = [header.strip() for header in original_headers]
 
-    headers = {
-        str(cell.value).strip(): cell.column
-        for cell in sheet[1]
-        if cell.value is not None
-    }
+        if len(headers) != len(set(headers)):
+            raise ValueError("The CSV contains duplicate column names.")
 
-    required = [
-        "Material",
-        "Type of LFRS",
-        "Story Heights - ft",
-        "Bay Size (x) - ft",
-        "Bay Size (y) - ft",
-    ]
+        missing = [
+            column for column in REQUIRED_COLUMNS
+            if column not in headers
+        ]
+        if missing:
+            raise ValueError(f"Missing columns: {', '.join(missing)}")
 
-    missing = [name for name in required if name not in headers]
-    if missing:
-        raise ValueError(f"Missing columns: {', '.join(missing)}")
+        rows = []
 
-    period_header = "Fundamental Period - s"
-    if period_header not in headers:
-        column = sheet.max_column + 1
-        sheet.cell(1, column, period_header)
-        headers[period_header] = column
+        for line_number, record in enumerate(reader, start=2):
+            if None in record:
+                raise ValueError(
+                    f"CSV record {line_number} has extra values. "
+                    "Lists containing commas must be enclosed in double quotes."
+                )
+
+            rows.append({
+                header.strip(): value
+                for header, value in record.items()
+            })
+
+    if PERIOD_COLUMN not in headers:
+        headers.append(PERIOD_COLUMN)
 
     updated = 0
     unknown = 0
+    assumed = 0
 
-    for row_number in range(2, sheet.max_row + 1):
-        # Ignore entirely empty rows.
-        if all(
-            cell.value is None
-            for cell in sheet[row_number]
+    for row_number, row in enumerate(rows, start=2):
+        if not any(
+            str(value or "").strip()
+            for value in row.values()
         ):
             continue
 
-        values = [
-            sheet.cell(row_number, headers[name]).value
-            for name in required
-        ]
+        period, reason = calculate_period(
+            row["Material"],
+            row["Type of LFRS"],
+            row["Story Heights - ft"],
+            row["Bay Size (x) - ft"],
+            row["Bay Size (y) - ft"],
+        )
 
-        period, reason = calculate_period(*values)
-        cell = sheet.cell(row_number, headers[period_header])
-        cell.value = period
-
-        if isinstance(period, (int, float)):
-            cell.number_format = "0.0000"
-            updated += 1
-        else:
+        if period == "Unknown":
+            row[PERIOD_COLUMN] = "Unknown"
             unknown += 1
             print(f"Row {row_number}: Unknown — {reason}")
+        else:
+            row[PERIOD_COLUMN] = f"{period:.4f}"
+            updated += 1
 
-    output_file.parent.mkdir(parents=True, exist_ok=True)
-    workbook.save(output_file)
+            if reason.startswith("Assumed"):
+                assumed += 1
+                print(f"Row {row_number}: {reason}")
 
-    print(f"\nSaved: {output_file}")
+    # Preserve the original file before replacing it.
+    backup = path.with_name(path.name + ".bak")
+    if backup.exists():
+        raise FileExistsError(
+            f"Backup already exists: {backup}\n"
+            "Move or rename it before running again."
+        )
+
+    shutil.copy2(path, backup)
+
+    # Write to a temporary file first to avoid partially overwriting the CSV.
+    temporary_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8-sig",
+            newline="",
+            dir=path.parent,
+            suffix=".tmp",
+            delete=False,
+        ) as file:
+            temporary_path = Path(file.name)
+            writer = csv.DictWriter(file, fieldnames=headers)
+            writer.writeheader()
+            writer.writerows(rows)
+
+        os.replace(temporary_path, path)
+
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
+    print(f"\nUpdated: {path}")
+    print(f"Backup: {backup}")
     print(f"Periods calculated: {updated}")
-    print(f"Unknown: {unknown}")
+    print(f"Unknown-material fallbacks: {assumed}")
+    print(f"Unknown periods: {unknown}")
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Update building fundamental periods in Excel."
+        description="Update fundamental periods in the same CSV file."
     )
-    parser.add_argument("input", type=Path, help="Input .xlsx workbook")
-    parser.add_argument(
-        "output",
-        type=Path,
-        nargs="?",
-        help="Output .xlsx workbook",
-    )
+    parser.add_argument("csv_file", type=Path)
     args = parser.parse_args()
 
-    output = args.output or args.input.with_name(
-        f"{args.input.stem}_updated.xlsx"
-    )
-
-    update_workbook(args.input, output)
+    update_csv(args.csv_file)
 
 
 if __name__ == "__main__":

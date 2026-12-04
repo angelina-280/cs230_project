@@ -28,44 +28,113 @@ import utils
 from model.data_loader import load_samples, make_dataset
 
 
+def _metrics_for_samples(preds, samples):
+    """Evaluate using source-qualified building identities."""
+    preds = np.asarray(preds, dtype=np.float64).reshape(-1)
+    trues = np.asarray(
+        [sample["drift"] for sample in samples],
+        dtype=np.float64,
+    )
+
+    if len(preds) != len(samples):
+        raise ValueError("Prediction/sample count mismatch")
+
+    if not np.isfinite(preds).all():
+        raise ValueError("Model produced nonfinite predictions")
+
+    if not np.isfinite(trues).all():
+        raise ValueError("Nonfinite evaluation targets")
+
+    metrics = {
+        "loss": float(np.mean((preds - trues) ** 2)),
+        "mae": float(np.mean(np.abs(preds - trues))),
+    }
+
+    groups = {}
+
+    for index, sample in enumerate(samples):
+        key = (
+            sample.get("dataset_source", "dummy"),
+            sample["building_id"],
+        )
+        groups.setdefault(key, []).append(index)
+
+    hits = []
+    top3 = []
+    rhos = []
+    singleton_buildings = 0
+
+    for indices in groups.values():
+        # A one-record building has no meaningful GM-ranking task.
+        if len(indices) < 2:
+            singleton_buildings += 1
+            continue
+
+        p = preds[indices]
+        y = trues[indices]
+
+        true_gov = int(np.argmax(y))
+
+        hits.append(int(np.argmax(p)) == true_gov)
+        top3.append(
+            true_gov in np.argsort(-p, kind="stable")[:3]
+        )
+
+        # Spearman is undefined for a constant vector.
+        if np.ptp(p) > 0 and np.ptp(y) > 0:
+            rho = float(spearmanr(p, y).correlation)
+            if np.isfinite(rho):
+                rhos.append(rho)
+
+    # Counts distinguish unavailable ranking metrics from actual zeros.
+    metrics.update({
+        "governing_acc": float(np.mean(hits)) if hits else 0.0,
+        "top3_acc": float(np.mean(top3)) if top3 else 0.0,
+        "spearman": float(np.mean(rhos)) if rhos else 0.0,
+        "n_samples": len(samples),
+        "n_buildings": len(groups),
+        "n_ranking_buildings": len(hits),
+        "n_spearman_buildings": len(rhos),
+        "n_singleton_buildings": singleton_buildings,
+    })
+
+    return metrics
+
+
 def evaluate(model, samples, params):
     """
-    - Evaluate IDR prediction accuracy and GM ranking performance
-    - Function can be called during training on dev data or independently on held-out test data after training is complete
+    Evaluate all sources jointly and each source separately.
+
+    Predictions preserve sample order because shuffling is disabled.
     """
-    # Disable shuffling to preserve the correspondence between predictions, ground truth IDRs, and building identifiers
-    preds = model.predict(make_dataset(samples, params, shuffle=False), verbose=0).reshape(-1)
-    
-    # Extract actual max IDRs from the structural response dataset
-    trues = np.array([s["drift"] for s in samples], dtype=np.float32)
+    if not samples:
+        raise ValueError("No evaluation samples")
 
-    # Extract building identifiers to group predictions by building
-    bids = np.array([s["building_id"] for s in samples])
+    preds = model.predict(
+        make_dataset(samples, params, shuffle=False),
+        verbose=0,
+    ).reshape(-1)
 
-    # Calc regression metrics across all building vs GM samples
-    metrics = {"loss": np.mean((preds - trues) ** 2),
-               "mae": np.mean(np.abs(preds - trues))}
+    metrics = _metrics_for_samples(preds, samples)
 
-    # Evaluate governing GM identification for each building. Rankings are calc'ed only among records in the supplied dataset split
-    hits, top3, rhos = [], [], []
-    for b in np.unique(bids):
-        # Select predicted and actual IDRs associated w/ this building
-        m = bids == b
-        p, y = preds[m], trues[m]
-        # Identify the actual governing GM, defined as the record producing the largest ground truth max IDR
-        true_gov = np.argmax(y)
-        # (GOVERNING ACCURACY) Check whether the model identifies the same governing GM as the actual structural analysis
-        hits.append(np.argmax(p) == true_gov)
-        # (TOP 3 ACCURACY) Check whether the actual governing GM is included among the 3 records with the highest predicted IDRs
-        top3.append(true_gov in np.argsort(-p)[:3])
-        # (SPEARMAN CORRELATION) Measure agreement between the rankings of predicted and actual IDRs for this building.
-        if m.sum() > 1:
-            rhos.append(spearmanr(p, y).correlation)
-    # Calc fractions
-    metrics["governing_acc"] = np.mean(hits) # exact match, 0 to 1
-    metrics["top3_acc"] = np.mean(top3) # governing record in top 3
-    # Average value (value near +1 indicates strong agreement in ranking, while -1 indicates an approx reversed ranking)
-    metrics["spearman"] = np.nanmean(rhos) # ranking quality, -1 to 1
+    source_indices = {}
+
+    for index, sample in enumerate(samples):
+        source = sample.get("dataset_source", "dummy")
+        source_indices.setdefault(source, []).append(index)
+
+    for source, indices in sorted(source_indices.items()):
+        source_samples = [samples[index] for index in indices]
+        source_preds = preds[indices]
+
+        source_metrics = _metrics_for_samples(
+            source_preds,
+            source_samples,
+        )
+
+        for key, value in source_metrics.items():
+            metrics[f"{source}/{key}"] = value
+
     return metrics
 
 
