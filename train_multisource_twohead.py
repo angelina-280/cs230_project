@@ -378,6 +378,14 @@ def make_twohead_dataset(
             },
         ),
     )
+# This must come AFTER padded_batch().
+    n_batches = (
+        len(samples) + params.batch_size - 1
+    ) // params.batch_size
+
+    ds = ds.apply(
+        tf.data.experimental.assert_cardinality(n_batches)
+    )
 
     return ds.prefetch(tf.data.AUTOTUNE)
 
