@@ -517,7 +517,20 @@ def infer(model, data, motions, gm_batch, chunk):
         inputs, _, _, indices = make_batch(
             data, motions, selected, chunk
         )
-        values = np.asarray(model.predict_on_batch(inputs))
+        required_inputs = {
+            tensor.name.split(":")[0]
+            for tensor in model.inputs
+        }
+
+        model_inputs = {
+            name: value
+            for name, value in inputs.items()
+            if name in required_inputs
+        }
+
+        values = np.asarray(
+            model.predict_on_batch(model_inputs)
+        )
 
         for i, index in enumerate(indices):
             prediction[index] = values[i, :len(index), 0] / 100.0
@@ -588,6 +601,12 @@ def main():
     parser.add_argument("--seed", type=int, default=230)
     parser.add_argument("--learning-rate", type=float, default=0.0001)
     parser.add_argument("--audit-only", action="store_true")
+    parser.add_argument(
+        "--initial-model",
+        type=Path,
+        default=None,
+        help="Previously trained J3a hybrid checkpoint",
+    )
     args = parser.parse_args()
 
     if min(args.gm_batch, args.chunk) < 1 or args.epochs < 0:
@@ -639,6 +658,61 @@ def main():
         checkpoint / "best_rank.keras", compile=False
     )
     model = make_model(old, args.chunk, args.seed)
+
+    initial_model = None
+
+    if args.initial_model is not None:
+        initial_model = keras.models.load_model(
+            resolve(args.initial_model),
+            compile=False,
+        )
+
+        # These layer shapes must match the J3a hybrid architecture.
+        for name in ("gm_lstm", "head2", "drift"):
+            model.get_layer(name).set_weights(
+                initial_model.get_layer(name).get_weights()
+            )
+
+        kernel, bias = initial_model.get_layer(
+            "head1"
+        ).get_weights()
+
+        expected_shape = model.get_layer(
+            "head1"
+        ).get_weights()[0].shape
+
+        if kernel.shape == expected_shape:
+            # Checkpoint already includes unknown indicators.
+            expanded_kernel = kernel
+        elif (
+            kernel.shape == (115, 64)
+            and expected_shape == (166, 64)
+        ):
+            # Original fusion:
+            #   51 pair features + 64 GM embedding values.
+            #
+            # New fusion appends 51 unknown indicators.
+            expanded_kernel = np.pad(
+                kernel,
+                ((0, 51), (0, 0)),
+            )
+        else:
+            raise ValueError(
+                f"Incompatible head1 kernel: "
+                f"{kernel.shape}; expected {expected_shape}"
+            )
+
+        model.get_layer("head1").set_weights([
+            expanded_kernel,
+            bias,
+        ])
+
+        print(
+            "Loaded trained hybrid weights from:",
+            resolve(args.initial_model),
+            flush=True,
+        )
+
     model.compile(
         optimizer=keras.optimizers.Adam(args.learning_rate),
         loss="mse",
@@ -657,6 +731,11 @@ def main():
         "normalization_std": std.tolist(),
         "original_test_used": False,
         "pooled_target_assumption": True,
+        "initial_model": (
+            str(resolve(args.initial_model))
+            if args.initial_model is not None
+            else None
+        ),
     })
 
     rng = np.random.default_rng(args.seed)
@@ -689,25 +768,42 @@ def main():
 
         if epoch == 0:
             guan_mask = (
-                data["dev"]["frame"].dataset_source.to_numpy()
+                data["dev"]["frame"]
+                .dataset_source.to_numpy()
                 == "Guan"
             )
-            expected = np.asarray(
-                old.predict(
-                    data["dev"]["x"][guan_mask],
-                    batch_size=2048,
-                    verbose=0,
-                )
-            ).reshape(-1) / 100.0
+
+            if initial_model is not None:
+                reference = infer(
+                    initial_model,
+                    data["dev"],
+                    motions,
+                    args.gm_batch,
+                    args.chunk,
+                )[guan_mask]
+
+                reference_name = "trained J3a hybrid"
+            else:
+                reference = np.asarray(
+                    old.predict(
+                        data["dev"]["x"][guan_mask],
+                        batch_size=2048,
+                        verbose=0,
+                    )
+                ).reshape(-1) / 100.0
+
+                reference_name = "pretrained J1"
 
             np.testing.assert_allclose(
                 prediction[guan_mask],
-                expected,
+                reference,
                 rtol=2e-5,
                 atol=2e-7,
             )
+
             print(
-                "PASS: epoch-0 Guan predictions match pretrained J1.",
+                f"PASS: epoch-0 Guan predictions match "
+                f"{reference_name}.",
                 flush=True,
             )
 
