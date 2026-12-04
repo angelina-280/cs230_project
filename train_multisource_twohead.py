@@ -557,6 +557,10 @@ def evaluate_twohead(model, samples, dataset):
         top3 = []
         correlations = []
         singleton_count = 0
+        # Used to ensure the system is predicting different values
+        prediction_ranges = []
+        target_ranges = []
+        candidate_counts = []
 
         for group_indices in groups.values():
             if len(group_indices) < 2:
@@ -565,6 +569,17 @@ def evaluate_twohead(model, samples, dataset):
 
             p = predicted[group_indices]
             y = truth[group_indices]
+            prediction_ranges.append(float(np.ptp(p)))
+            target_ranges.append(float(np.ptp(y)))
+            candidate_counts.append(len(group_indices))
+
+            if len(prediction_ranges) <= 3:
+                print(
+                    f"{source} example building:",
+                    source_samples[group_indices[0]]["building_id"],
+                    "\n  Predictions:", p[:8],
+                    "\n  Actuals:    ", y[:8],
+                )
 
             # Same governing-GM definition as your original evaluator.
             # Exact ties use the first maximum in sample order.
@@ -587,6 +602,45 @@ def evaluate_twohead(model, samples, dataset):
                 rho = float(spearmanr(p, y).correlation)
                 if np.isfinite(rho):
                     correlations.append(rho)
+                    
+        if candidate_counts:
+            counts = np.asarray(candidate_counts)
+            ranges = np.asarray(prediction_ranges)
+            actual_ranges = np.asarray(target_ranges)
+
+            print(f"\n===== {source} ranking diagnostics =====")
+            print(
+                "Candidate count min/median/max:",
+                int(counts.min()),
+                float(np.median(counts)),
+                int(counts.max()),
+            )
+            print(
+                "Buildings with exactly constant predictions:",
+                int(np.sum(ranges == 0)),
+                "/", len(ranges),
+            )
+            print(
+                "Buildings with exactly constant actual targets:",
+                int(np.sum(actual_ranges == 0)),
+                "/", len(actual_ranges),
+            )
+            print(
+                "Median within-building prediction range:",
+                float(np.median(ranges)),
+            )
+            print(
+                "Median within-building actual range:",
+                float(np.median(actual_ranges)),
+            )
+            print(
+                "Random-choice expected governing accuracy:",
+                float(np.mean(1.0 / counts)),
+            )
+            print(
+                "Random-choice expected top-3 accuracy:",
+                float(np.mean(np.minimum(3, counts) / counts)),
+            )
 
         metrics[source] = {
             # "loss" here is this source's unweighted evaluation MSE,
