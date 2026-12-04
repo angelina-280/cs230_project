@@ -910,8 +910,10 @@ def text_members(path):
         has_displacement = re.search(
             r"\bpoints of\s+displ\s+data\b", text, re.I
         )
-
-        if has_acceleration and has_displacement:
+        # Added to handle differences in data types between different buildings, depending on origin
+        if name.lower().endswith(".smc"):
+            yield name, text
+        elif has_acceleration and has_displacement:
             yield name, text
 
     yield from walk(path.read_bytes(), path.name, 0)
@@ -945,7 +947,9 @@ def parse_v2(text):
             n = int(block.group(1))
             kind = block.group(2).lower()
             dt = float(block.group(3))
-            unit = block.group(4).strip().lower()
+            # V2 headers often end units with punctuation:
+            # "cm/sec2.", "cm/sec.", and "cm."
+            unit = block.group(4).strip().lower().rstrip(".").strip()
             width = int(block.group(6))
 
             expected = {
@@ -996,17 +1000,37 @@ def parse_v2(text):
             raise ValueError("Acceleration/displacement grids differ")
 
         start = re.search(
-            r"Start time:\s*(\d+/\d+/\d{4}),\s*"
-            r"(\d+:\d+:\d+(?:\.\d+)?)\s+UTC",
-            record, re.I,
+            r"Start time:\s*"
+            r"(\d{1,2}/\d{1,2}/(?:\d{4}|\d{2})),\s*"
+            r"(\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s+"
+            r"(UTC|GMT)\b",
+            record,
+            re.I,
         )
-        if not start:
-            raise ValueError("UTC start time unavailable; cannot align channels")
 
-        stamp = f"{start.group(1)} {start.group(2)}"
-        fmt = "%m/%d/%Y %H:%M:%S.%f" if "." in start.group(2) else \
-              "%m/%d/%Y %H:%M:%S"
-        start_utc = datetime.strptime(stamp, fmt).isoformat()
+        if not start:
+            raise ValueError(
+                "Unsupported or missing UTC/GMT start timestamp"
+            )
+
+        date_text = start.group(1)
+        time_text = start.group(2)
+
+        year_format = (
+            "%Y" if len(date_text.rsplit("/", 1)[1]) == 4 else "%y"
+        )
+
+        if time_text.count(":") == 1:
+            time_format = "%H:%M"
+        elif "." in time_text:
+            time_format = "%H:%M:%S.%f"
+        else:
+            time_format = "%H:%M:%S"
+
+        start_utc = datetime.strptime(
+            f"{date_text} {time_text}",
+            f"%m/%d/{year_format} {time_format}",
+        ).isoformat()
 
         peak = re.search(
             rf"Peak displacement\s*=\s*({NUMBER})\s+cm",
@@ -1031,6 +1055,347 @@ def parse_v2(text):
             "displ": arrays["displ"],
         }
 
+def read_usgs_smc_samples(member, text):
+    """
+    Read the USGS SMC layout shown in the supplied NP example.
+
+    Returns:
+        values, dt, start_utc
+
+    Rejects unsupported layouts rather than guessing.
+    """
+    from obspy import UTCDateTime
+
+    lines = text.splitlines()
+
+    if len(lines) < 27:
+        raise ValueError(f"SMC file is too short: {member}")
+
+    # This layout has:
+    #   lines 0:11  -> text header
+    #   lines 11:17 -> 48 integers, 8 per line
+    #   lines 17:27 -> 50 reals, 5 per line
+    integer_text = "\n".join(lines[11:17])
+    real_text = "\n".join(lines[17:27])
+
+    integers = [
+        int(value)
+        for value in re.findall(r"[+-]?\d+", integer_text)
+    ]
+
+    reals = [
+        float(value.replace("D", "E").replace("d", "e"))
+        for value in re.findall(NUMBER, real_text)
+    ]
+
+    if len(integers) != 48 or len(reals) != 50:
+        raise ValueError(
+            f"Unsupported SMC header layout in {member}: "
+            f"{len(integers)} integers, {len(reals)} reals"
+        )
+
+    # Zero-based indexes in this USGS SMC header layout.
+    comment_count = integers[15]
+    sample_count = integers[16]
+    sample_rate = reals[1]
+
+    if not 0 <= comment_count <= 10000:
+        raise ValueError(
+            f"Invalid SMC comment count {comment_count}: {member}"
+        )
+
+    if sample_count <= 0:
+        raise ValueError(
+            f"Invalid SMC sample count {sample_count}: {member}"
+        )
+
+    if (
+        not np.isfinite(sample_rate)
+        or sample_rate <= 0
+        or sample_rate >= 1e6
+    ):
+        raise ValueError(
+            f"Invalid SMC sample rate {sample_rate}: {member}"
+        )
+
+    data_start = 27 + comment_count
+
+    if data_start >= len(lines):
+        raise ValueError(
+            f"SMC data section is missing: {member}"
+        )
+
+    comments = lines[27:data_start]
+    if any(
+        line.strip() and not line.lstrip().startswith("|")
+        for line in comments
+    ):
+        raise ValueError(
+            f"Unexpected SMC comment/header boundary: {member}"
+        )
+
+    values = []
+
+    for line_number, line in enumerate(
+        lines[data_start:], start=data_start + 1
+    ):
+        if not line.strip():
+            continue
+
+        matches = list(re.finditer(NUMBER, line))
+
+        # Reject text or punctuation not consumed as numeric samples.
+        remainder = re.sub(NUMBER, "", line)
+        if remainder.strip():
+            raise ValueError(
+                f"Unexpected content in SMC data at line "
+                f"{line_number}: {member}"
+            )
+
+        values.extend(
+            float(
+                match.group().replace("D", "E").replace("d", "e")
+            )
+            for match in matches
+        )
+
+    if len(values) != sample_count:
+        raise ValueError(
+            f"SMC sample-count mismatch in {member}: "
+            f"header={sample_count}, parsed={len(values)}"
+        )
+
+    values = np.asarray(values, dtype=np.float64)
+
+    if not np.isfinite(values).all():
+        raise ValueError(f"Nonfinite SMC samples: {member}")
+
+    # Numeric record-start header: year, Julian day, hour, minute,
+    # second, followed by the fractional-time field.
+    year, julday, hour, minute, second = integers[1:6]
+    milliseconds = integers[6]
+
+    # -32768 is the SMC missing-integer sentinel.
+    if milliseconds == -32768 or milliseconds < 0:
+        raise ValueError(
+            f"Missing or invalid SMC start-time milliseconds "
+            f"({milliseconds}): {member}"
+        )
+
+    try:
+        # Build the start of the minute, then add seconds and milliseconds.
+        # Arithmetic correctly handles rollover, including milliseconds=1000.
+        start_utc = UTCDateTime(
+            year=year,
+            julday=julday,
+            hour=hour,
+            minute=minute,
+            second=0,
+        ) + second + milliseconds / 1000.0
+
+    except Exception as exc:
+        raise ValueError(
+            f"Invalid SMC numeric start timestamp: {member}"
+        ) from exc
+
+    return values, 1.0 / sample_rate, start_utc
+
+def read_smc_component(member, text):
+    """Read one corrected acceleration or displacement SMC file."""
+
+    first_line = text.splitlines()[0].strip().upper()
+
+    if first_line.startswith("2 ") and "ACCELEROGRAM" in first_line:
+        kind = "a"
+    elif first_line.startswith("4 ") and "DISPLACEMENT" in first_line:
+        kind = "d"
+    else:
+        raise ValueError(
+            f"Unsupported SMC record type in {member}: {first_line}"
+        )
+
+    values, dt, start_utc = read_usgs_smc_samples(member, text)
+
+    scnl_match = re.search(
+        r"<SCNL>\s*([^\s<]+)", text, re.I
+    )
+    location_match = re.search(
+        r"<loclbl=>(.*?)<end>", text, re.I
+    )
+
+    if not scnl_match or not location_match:
+        raise ValueError(
+            f"Missing SCNL or sensor-location metadata: {member}"
+        )
+
+    scnl = scnl_match.group(1).strip()
+    location = location_match.group(1).strip()
+
+    if not location:
+        raise ValueError(f"Blank sensor location: {member}")
+
+    scnl_parts = scnl.split(".")
+    if len(scnl_parts) != 4:
+        raise ValueError(f"Unexpected SCNL identifier: {scnl}")
+
+    station, component_code, network, location_code = scnl_parts
+
+    # Use the header's explicit component angle for horizontal records.
+    if component_code.upper().endswith("Z"):
+        orientation = "Up"
+    else:
+        component_match = re.search(
+            rf"\bcomponent\s*=\s*({NUMBER})",
+            text,
+            re.I,
+        )
+
+        if not component_match:
+            raise ValueError(
+                f"Missing horizontal orientation: {member}"
+            )
+
+        angle = float(component_match.group(1))
+        if not np.isfinite(angle) or not 0 <= angle <= 360:
+            raise ValueError(
+                f"Unknown horizontal orientation {angle}: {member}"
+            )
+
+        orientation = f"{angle:g} Deg"
+
+    event_match = re.search(
+        r"\|EventID:\s*(\S+)", text, re.I
+    )
+
+    return {
+        "kind": kind,
+        "scnl": scnl,
+        "location": location,
+        "orientation": orientation,
+        "start_utc": start_utc,
+        "dt": dt,
+        "n": len(values),
+        "values": values,
+        "smc_event_id": (
+            event_match.group(1) if event_match else ""
+        ),
+    }
+
+
+def iter_package_sensors(package):
+    """
+    Yield (member_identifier, sensor_dictionary).
+
+    CGS:
+        Read acceleration/displacement from each combined V2 record.
+
+    USGS SMC:
+        Pair separate _a.smc and _d.smc files.
+    """
+    pairs = {}
+
+    for member, text in text_members(package):
+        if not member.lower().endswith(".smc"):
+            for sensor in parse_v2(text):
+                yield member, sensor
+            continue
+
+        match = re.fullmatch(
+            r"(.+)_([adv])\.smc",
+            member,
+            flags=re.I,
+        )
+        if not match:
+            raise ValueError(
+                f"Unrecognized SMC filename convention: {member}"
+            )
+
+        identity = match.group(1)
+        kind = match.group(2).lower()
+
+        # Velocity is unnecessary for this dataset.
+        if kind == "v":
+            continue
+
+        component = read_smc_component(member, text)
+
+        if component["kind"] != kind:
+            raise ValueError(
+                f"SMC filename/header type mismatch: {member}"
+            )
+
+        pair = pairs.setdefault(identity, {})
+        if kind in pair:
+            raise ValueError(f"Duplicate SMC component: {member}")
+
+        pair[kind] = component
+
+    for identity, pair in pairs.items():
+        if not {"a", "d"}.issubset(pair):
+            raise ValueError(
+                f"Missing acceleration/displacement companion: {identity}"
+            )
+
+        acceleration = pair["a"]
+        displacement = pair["d"]
+
+        for key in (
+            "scnl", "location", "orientation", "smc_event_id"
+        ):
+            if acceleration[key] != displacement[key]:
+                raise ValueError(
+                    f"SMC companion metadata mismatch ({key}): {identity}"
+                )
+
+        if (
+            acceleration["n"] != displacement["n"]
+            or abs(
+                acceleration["start_utc"]
+                - displacement["start_utc"]
+            ) > 1e-6
+            or not np.isclose(
+                acceleration["dt"],
+                displacement["dt"],
+                rtol=0,
+                atol=1e-9,
+            )
+        ):
+            raise ValueError(
+                f"SMC companion time grids differ: {identity}"
+            )
+
+        # Standard corrected USGS SMC physical units:
+        # acceleration: cm/s²; displacement: cm.
+        # ObsPy decodes the samples; do not apply an additional
+        # instrument calibration factor here.
+        accel = acceleration["values"]
+        displ = displacement["values"]
+        index = int(np.argmax(np.abs(displ)))
+
+        sensor = {
+            # Preserve full identity; NP location codes can include D1,
+            # and are not necessarily recorder channel numbers.
+            "channel": acceleration["scnl"],
+            "orientation": acceleration["orientation"],
+            "location": acceleration["location"],
+            "start_utc": (
+                acceleration["start_utc"].datetime.isoformat()
+            ),
+            "dt": acceleration["dt"],
+            "n": acceleration["n"],
+            "peak_displacement_cm": float(displ[index]),
+            "max_abs_displacement_cm": float(abs(displ[index])),
+            "peak_time_from_start_s": (
+                index * acceleration["dt"]
+            ),
+            "header_peak_displacement_cm": None,
+            "smc_event_id": acceleration["smc_event_id"],
+            "record_format": "USGS_SMC",
+            "accel": accel,
+            "displ": displ,
+        }
+
+        yield identity, sensor
 
 def inventory(buildings):
     sources = read_csv(SOURCES, SOURCE_COLS)
@@ -1050,45 +1415,44 @@ def inventory(buildings):
         try:
             package = package_path(source)
             parsed_channels = 0
-            for member, text in text_members(package):
-                for sensor in parse_v2(text):
-                    parsed_channels += 1
-                    uid = digest(
-                        json.dumps([
-                            identifier, source["event_id"],
-                            str(package), member, sensor["channel"],
-                            sensor["start_utc"],
-                        ])
-                    )
-                    array_path = channel_dir / f"{uid}.npz"
-                    np.savez_compressed(
-                        array_path,
-                        acceleration_g=sensor["accel"] / 980.665,
-                        displacement_cm=sensor["displ"],
-                    )
+            for member, sensor in iter_package_sensors(package):
+                parsed_channels += 1
+                uid = digest(
+                    json.dumps([
+                        identifier, source["event_id"],
+                        str(package), member, sensor["channel"],
+                        sensor["start_utc"],
+                    ])
+                )
+                array_path = channel_dir / f"{uid}.npz"
+                np.savez_compressed(
+                    array_path,
+                    acceleration_g=sensor["accel"] / 980.665,
+                    displacement_cm=sensor["displ"],
+                )
 
-                    metadata = {
-                        k: v for k, v in sensor.items()
-                        if k not in {"accel", "displ"}
-                    }
-                    metadata.update({
-                        "identifier": identifier,
-                        "event_id": source["event_id"],
-                        "station_id": source["station_id"],
-                        "member": member,
-                        "array_path": str(array_path.relative_to(OUT)),
-                    })
-                    rows.append(metadata)
+                metadata = {
+                    k: v for k, v in sensor.items()
+                    if k not in {"accel", "displ"}
+                }
+                metadata.update({
+                    "identifier": identifier,
+                    "event_id": source["event_id"],
+                    "station_id": source["station_id"],
+                    "member": member,
+                    "array_path": str(array_path.relative_to(OUT)),
+                })
+                rows.append(metadata)
 
-                    key = (
-                        identifier, sensor["channel"], sensor["location"]
-                    )
-                    sensor_rows[key] = {
-                        **dict(zip(
-                            ["identifier", "channel", "location"], key
-                        )),
-                        **{c: "" for c in MAP_COLS[3:]},
-                    }
+                key = (
+                    identifier, sensor["channel"], sensor["location"]
+                )
+                sensor_rows[key] = {
+                    **dict(zip(
+                        ["identifier", "channel", "location"], key
+                    )),
+                    **{c: "" for c in MAP_COLS[3:]},
+                }
         
         except Exception as exc:
             errors.append({
