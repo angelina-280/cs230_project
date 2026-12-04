@@ -117,7 +117,7 @@ def _resolve_motion_path(motion_path, data_dir):
     return str(existing[0])
 
 
-def load_samples(split, params):
+def load_samples(split, params, struct_encoder=None):
     """
     Load and combine the same split from all configured sources.
 
@@ -207,12 +207,16 @@ def load_samples(split, params):
             # The earlier CESMD exporter produced this raw dictionary.
             # It cannot be passed to the current numeric-feature model.
             if isinstance(sample.get("struct"), dict):
-                raise ValueError(
-                    f"{source_name}/{split}, sample {index}: "
-                    "'struct' is a raw dictionary. Encode it using the "
-                    "same structural-feature definition and training-fitted "
-                    "normalization used for Guan before joint training. "
-                    "Do not convert dictionary values directly to an array."
+                if struct_encoder is None:
+                    raise ValueError(
+                        f"{source_name}/{split}, sample {index}: "
+                        "'struct' is a raw dictionary and no encoder "
+                        "was provided."
+                    )
+
+                sample["struct"] = struct_encoder(
+                    sample["struct"],
+                    sample,
                 )
 
             combined.append(sample)

@@ -1,0 +1,25 @@
+{
+    "learning_rate": 0.001,
+    "batch_size": 16,
+    "num_epochs": 10,
+    "hidden_dim": 64,
+    "num_layers": 1,
+    "dropout": 0.0,
+    "num_struct_features": 39,
+    "struct_unknown_values": [-999.0],
+    "use_dummy_data": false,
+    "target_dt": 0.02,
+    "guan_normalization": "data/processed/Guan/normalization.json",
+    "guan_loss_weight": 1.0,
+    "smc_loss_weight": 1.0,
+    "data_sources": [
+        {
+            "name": "Guan",
+            "data_dir": "data/processed/Guan"
+        },
+        {
+            "name": "SMC",
+            "data_dir": "web_scraping/data/processed/CESMD"
+        }
+    ]
+}
