@@ -1,0 +1,20 @@
+{
+    "same_data": true,
+    "seed": 230,
+    "target_scale": 100.0,
+    "run_tag": "maxpool_scale100",
+    "gm_encoder": "maxpool",
+    "data_sources": [
+        {
+            "name": "Guan",
+            "data_dir": "data/processed/Guan_debug_39/D"
+        }
+    ],
+    "num_struct_features": 39,
+    "num_epochs": 50,
+    "batch_size": 10,
+    "learning_rate": 0.001,
+    "hidden_dim": 64,
+    "num_layers": 1,
+    "dropout": 0.0
+}

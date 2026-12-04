@@ -1,0 +1,20 @@
+{
+    "epoch": 20,
+    "mse": 2.8865301267093927e-06,
+    "mae": 0.0009916850120396008,
+    "rmse": 0.0016989791425174685,
+    "max_abs_error": 0.01071494101371765,
+    "median_baseline_mae": 0.00296368311875,
+    "mae_improvement_percent": 66.53876368341747,
+    "normalized_rmse": 0.4088423946661776,
+    "r2": 0.8328478963236254,
+    "actual_std": 0.004155584559435661,
+    "predicted_std": 0.0037041575389701615,
+    "negative_predictions": 0,
+    "top1": 0.4,
+    "top3": 0.6,
+    "spearman": 0.958304385584021,
+    "n_ranked_buildings": 10,
+    "n_valid_spearman": 10,
+    "mean_governing_idr_shortfall": 0.002177173
+}

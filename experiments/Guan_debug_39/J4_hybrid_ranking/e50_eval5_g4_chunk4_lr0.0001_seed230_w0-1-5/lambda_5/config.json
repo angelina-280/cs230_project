@@ -1,0 +1,16 @@
+{
+  "rank_weight": 5.0,
+  "top3_pair_weight": 5.0,
+  "max_margin_scaled_idr": 0.05,
+  "seed": 230,
+  "epochs": 50,
+  "eval_every": 5,
+  "learning_rate": 0.0001,
+  "gm_batch": 4,
+  "chunk": 4,
+  "source_checkpoint": "/Users/Angelina/Documents/GitHub/cs230_project/cs230_project/experiments/Guan_debug_39/J_raw_hybrid/both_e300_eval5_g4_chunk4_seed230/hybrid/best_rank.keras",
+  "original_test_used": false,
+  "target_scale": 100,
+  "trainable_params": 27201,
+  "comparison_scope": "within each shuffled GM batch, same building only"
+}

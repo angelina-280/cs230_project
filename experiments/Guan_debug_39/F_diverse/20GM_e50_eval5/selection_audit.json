@@ -1,0 +1,41 @@
+{
+    "D_original": {
+        "governing_counts": {
+            "Guan-GM161": 4,
+            "Guan-GM152": 6
+        },
+        "distinct_winners": 2,
+        "tied_buildings": 0
+    },
+    "F1_original": {
+        "governing_counts": {
+            "Guan-GM99": 10
+        },
+        "distinct_winners": 1,
+        "tied_buildings": 0
+    },
+    "all_original_train": {
+        "governing_counts": {
+            "Guan-GM99": 1,
+            "Guan-GM26": 3,
+            "Guan-GM71": 4,
+            "Guan-GM73": 2
+        },
+        "distinct_winners": 4,
+        "tied_buildings": 0
+    },
+    "F_diverse": {
+        "governing_counts": {
+            "Guan-GM161": 2,
+            "Guan-GM183": 1,
+            "Guan-GM192": 1,
+            "Guan-GM148": 1,
+            "Guan-GM61": 1,
+            "Guan-GM21": 1,
+            "Guan-GM152": 2,
+            "Guan-GM18": 1
+        },
+        "distinct_winners": 8,
+        "tied_buildings": 0
+    }
+}

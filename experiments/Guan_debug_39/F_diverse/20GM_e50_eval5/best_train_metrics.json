@@ -1,0 +1,37 @@
+{
+    "n_samples": 200,
+    "n_candidate_gms": 20,
+    "model_regression": {
+        "mse": 1.4108770470204344e-06,
+        "mae": 0.0007625323038986397,
+        "rmse": 0.0011878034547097573,
+        "max_abs_error": 0.005802598518180848,
+        "median_baseline_mae": 0.00180648017,
+        "mae_improvement_percent": 57.78905760705695,
+        "normalized_rmse": 0.4966342252494888,
+        "r2": 0.75335444631084,
+        "actual_std": 0.00239170680215012,
+        "predicted_std": 0.002066041705018881,
+        "negative_predictions": 0,
+        "top1": 0.2,
+        "top3": 0.6,
+        "spearman": 0.8899248120300751,
+        "n_ranked_buildings": 10,
+        "n_valid_spearman": 10,
+        "mean_governing_idr_shortfall": 0.002078544
+    },
+    "model_ranking": {
+        "top1": 0.2,
+        "top3": 0.6,
+        "spearman": 0.8899248120300751,
+        "mean_governing_idr_shortfall": 0.002078544,
+        "mean_relative_shortfall_percent": 24.151118373936992
+    },
+    "processed_peak_ranking": {
+        "top1": 0.2,
+        "top3": 0.5,
+        "spearman": 0.5470676691729323,
+        "mean_governing_idr_shortfall": 0.002078544,
+        "mean_relative_shortfall_percent": 24.151118373936992
+    }
+}
