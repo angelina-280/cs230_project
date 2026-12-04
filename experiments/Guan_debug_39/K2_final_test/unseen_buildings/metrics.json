@@ -1,0 +1,72 @@
+{
+  "peak": {
+    "top1": 0.47580645161290325,
+    "top3": 0.6129032258064516,
+    "spearman": 0.7359877719104112,
+    "n_ranked_buildings": 124,
+    "n_valid_spearman": 124,
+    "mean_governing_idr_shortfall": 0.0025210532258064518,
+    "mean_relative_shortfall_percent": 12.428181799319468,
+    "mean_top3_relative_shortfall_percent": 6.010517183769998,
+    "distinct_predicted_governing_gms": 1
+  },
+  "psa_t1": {
+    "top1": 0.29838709677419356,
+    "top3": 0.49193548387096775,
+    "spearman": 0.9554061672713012,
+    "n_ranked_buildings": 124,
+    "n_valid_spearman": 124,
+    "mean_governing_idr_shortfall": 0.004658663467741935,
+    "mean_relative_shortfall_percent": 20.20909537651087,
+    "mean_top3_relative_shortfall_percent": 12.367887259527162,
+    "distinct_predicted_governing_gms": 7
+  },
+  "K1_mlp": {
+    "mse": 3.3867595101016323e-06,
+    "mae": 0.0008886893248211537,
+    "rmse": 0.0018403150572936233,
+    "r2": 0.8846133551659318,
+    "negative_predictions": 0,
+    "top1": 0.29838709677419356,
+    "top3": 0.5725806451612904,
+    "spearman": 0.9699287745297157,
+    "n_ranked_buildings": 124,
+    "n_valid_spearman": 124,
+    "mean_governing_idr_shortfall": 0.004376112338709678,
+    "mean_relative_shortfall_percent": 19.4193400244791,
+    "mean_top3_relative_shortfall_percent": 9.404285380225605,
+    "distinct_predicted_governing_gms": 6
+  },
+  "K1_control": {
+    "mse": 3.6144398157417436e-06,
+    "mae": 0.0009004756746107158,
+    "rmse": 0.0019011680135489718,
+    "r2": 0.8768563040720325,
+    "negative_predictions": 0,
+    "top1": 0.29838709677419356,
+    "top3": 0.5887096774193549,
+    "spearman": 0.9700320759738351,
+    "n_ranked_buildings": 124,
+    "n_valid_spearman": 124,
+    "mean_governing_idr_shortfall": 0.004317954274193548,
+    "mean_relative_shortfall_percent": 19.005401213280877,
+    "mean_top3_relative_shortfall_percent": 9.192318900207615,
+    "distinct_predicted_governing_gms": 6
+  },
+  "K1_hybrid": {
+    "mse": 3.003138019585486e-06,
+    "mae": 0.0008336855253915468,
+    "rmse": 0.0017329564390328703,
+    "r2": 0.897683310840338,
+    "negative_predictions": 0,
+    "top1": 0.4435483870967742,
+    "top3": 0.6693548387096774,
+    "spearman": 0.9732081576625159,
+    "n_ranked_buildings": 124,
+    "n_valid_spearman": 124,
+    "mean_governing_idr_shortfall": 0.002792059838709678,
+    "mean_relative_shortfall_percent": 13.018102790820066,
+    "mean_top3_relative_shortfall_percent": 7.463940307699881,
+    "distinct_predicted_governing_gms": 7
+  }
+}

@@ -1,0 +1,2 @@
+building_id,actual_governing_gms,predicted_governing_gm,top1_hit,top3_hit,spearman,actual_max_idr,actual_idr_at_predicted_gm,governing_idr_shortfall
+Guan-756,Guan-GM161,Guan-GM79,0,1,0.5030303030303029,0.00893193,0.00205659,0.006875339999999999

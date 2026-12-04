@@ -1,0 +1,25 @@
+{
+  "mode": "raw",
+  "chunk": 4,
+  "gm_batch": 4,
+  "epochs": 50,
+  "eval_every": 5,
+  "seed": 230,
+  "trainable_params": 27201,
+  "n_train": 89423,
+  "n_dev": 29808,
+  "learning_rate": 0.001,
+  "target_scale": 100,
+  "source_checkpoint": null,
+  "original_test_used": false,
+  "raw_samples_preserved": true,
+  "feature_zeroed": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46
+  ]
+}

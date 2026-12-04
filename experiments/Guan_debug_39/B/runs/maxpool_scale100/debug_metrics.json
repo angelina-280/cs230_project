@@ -1,0 +1,23 @@
+{
+    "experiment": "B",
+    "same_data": true,
+    "checkpoint": "debug_best.keras",
+    "target_scale": 100.0,
+    "mse": 1.3125063901623762e-07,
+    "mae": 0.0003044680741020202,
+    "rmse": 0.0003622853005798574,
+    "max_abs_error": 0.0005465233813381194,
+    "median_baseline_mae": 0.0021030260999999996,
+    "mae_improvement_percent": 85.52238252763385,
+    "normalized_rmse": 0.12472791110927979,
+    "r2": 0.9844429481903156,
+    "actual_std": 0.0029046048904197777,
+    "predicted_std": 0.0028653204755637878,
+    "negative_predictions": 0,
+    "top1": 1.0,
+    "top3": 1.0,
+    "spearman": 0.8909090909090909,
+    "n_ranked_buildings": 1,
+    "n_valid_spearman": 1,
+    "mean_governing_idr_shortfall": 0.0
+}

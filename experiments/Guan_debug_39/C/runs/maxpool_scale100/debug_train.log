@@ -1,0 +1,108 @@
+2026-12-03 11:22:43,850 GPUs: []
+2026-12-03 11:22:43,852 Experiment C | features=39 | source=data/processed/Guan_debug_39/C
+2026-12-03 11:22:43,852 Train=10 | dev=10 | test=10 (intentionally identical)
+2026-12-03 11:22:43,852 Epochs=50 | batch size=5 | learning rate=0.001
+2026-12-03 11:22:43,852 GM encoder: maxpool
+2026-12-03 11:22:43,853 Target scale=100; regression metrics are reported in original IDR ratios.
+2026-12-03 11:22:44,108 Epoch 1/50
+2026-12-03 11:22:53,354 train loss 8.529040e-05 | same-data mse 6.242354e-05 | mae 5.828816e-03 | top1 N/A | spearman N/A
+2026-12-03 11:22:53,396 Epoch 2/50
+2026-12-03 11:23:01,481 train loss 5.886970e-05 | same-data mse 4.498480e-05 | mae 5.044757e-03 | top1 N/A | spearman N/A
+2026-12-03 11:23:01,517 Epoch 3/50
+2026-12-03 11:23:09,450 train loss 3.937250e-05 | same-data mse 3.136347e-05 | mae 4.188894e-03 | top1 N/A | spearman N/A
+2026-12-03 11:23:09,482 Epoch 4/50
+2026-12-03 11:23:17,399 train loss 3.049704e-05 | same-data mse 1.977747e-05 | mae 3.290757e-03 | top1 N/A | spearman N/A
+2026-12-03 11:23:17,435 Epoch 5/50
+2026-12-03 11:23:25,307 train loss 1.627248e-05 | same-data mse 1.145488e-05 | mae 2.488321e-03 | top1 N/A | spearman N/A
+2026-12-03 11:23:25,332 Epoch 6/50
+2026-12-03 11:23:33,270 train loss 9.723091e-06 | same-data mse 5.276878e-06 | mae 1.838984e-03 | top1 N/A | spearman N/A
+2026-12-03 11:23:33,301 Epoch 7/50
+2026-12-03 11:23:41,174 train loss 4.338106e-06 | same-data mse 2.239077e-06 | mae 1.228543e-03 | top1 N/A | spearman N/A
+2026-12-03 11:23:41,197 Epoch 8/50
+2026-12-03 11:23:49,202 train loss 2.261711e-06 | same-data mse 2.780790e-06 | mae 1.243670e-03 | top1 N/A | spearman N/A
+2026-12-03 11:23:49,218 Epoch 9/50
+2026-12-03 11:23:57,999 train loss 3.118972e-06 | same-data mse 4.017216e-06 | mae 1.589179e-03 | top1 N/A | spearman N/A
+2026-12-03 11:23:58,037 Epoch 10/50
+2026-12-03 11:24:06,127 train loss 4.381788e-06 | same-data mse 3.832494e-06 | mae 1.578513e-03 | top1 N/A | spearman N/A
+2026-12-03 11:24:06,152 Epoch 11/50
+2026-12-03 11:24:16,328 train loss 3.838880e-06 | same-data mse 2.908224e-06 | mae 1.409584e-03 | top1 N/A | spearman N/A
+2026-12-03 11:24:16,721 Epoch 12/50
+2026-12-03 11:24:31,580 train loss 2.604402e-06 | same-data mse 1.492218e-06 | mae 9.744270e-04 | top1 N/A | spearman N/A
+2026-12-03 11:24:31,655 Epoch 13/50
+2026-12-03 11:24:40,783 train loss 1.263157e-06 | same-data mse 5.229475e-07 | mae 5.505611e-04 | top1 N/A | spearman N/A
+2026-12-03 11:24:40,812 Epoch 14/50
+2026-12-03 11:24:51,040 train loss 4.186866e-07 | same-data mse 3.142295e-07 | mae 4.270471e-04 | top1 N/A | spearman N/A
+2026-12-03 11:24:51,087 Epoch 15/50
+2026-12-03 11:24:59,775 train loss 3.464110e-07 | same-data mse 4.542931e-07 | mae 5.552853e-04 | top1 N/A | spearman N/A
+2026-12-03 11:24:59,809 Epoch 16/50
+2026-12-03 11:25:08,482 train loss 6.202183e-07 | same-data mse 6.050824e-07 | mae 5.822335e-04 | top1 N/A | spearman N/A
+2026-12-03 11:25:08,500 Epoch 17/50
+2026-12-03 11:25:17,399 train loss 6.376951e-07 | same-data mse 6.859270e-07 | mae 6.516512e-04 | top1 N/A | spearman N/A
+2026-12-03 11:25:17,434 Epoch 18/50
+2026-12-03 11:25:25,763 train loss 7.417625e-07 | same-data mse 5.818818e-07 | mae 6.256164e-04 | top1 N/A | spearman N/A
+2026-12-03 11:25:25,788 Epoch 19/50
+2026-12-03 11:25:34,453 train loss 5.707562e-07 | same-data mse 3.226654e-07 | mae 4.736837e-04 | top1 N/A | spearman N/A
+2026-12-03 11:25:34,475 Epoch 20/50
+2026-12-03 11:25:46,017 train loss 2.910106e-07 | same-data mse 1.192694e-07 | mae 2.715349e-04 | top1 N/A | spearman N/A
+2026-12-03 11:25:46,080 Epoch 21/50
+2026-12-03 11:25:54,511 train loss 1.129735e-07 | same-data mse 7.407991e-08 | mae 2.477541e-04 | top1 N/A | spearman N/A
+2026-12-03 11:25:54,540 Epoch 22/50
+2026-12-03 11:26:03,137 train loss 8.845512e-08 | same-data mse 1.261136e-07 | mae 3.028991e-04 | top1 N/A | spearman N/A
+2026-12-03 11:26:03,181 Epoch 23/50
+2026-12-03 11:26:11,177 train loss 1.336495e-07 | same-data mse 1.482769e-07 | mae 2.973926e-04 | top1 N/A | spearman N/A
+2026-12-03 11:26:11,192 Epoch 24/50
+2026-12-03 11:26:20,151 train loss 1.398704e-07 | same-data mse 1.368588e-07 | mae 2.629220e-04 | top1 N/A | spearman N/A
+2026-12-03 11:26:20,183 Epoch 25/50
+2026-12-03 11:26:28,454 train loss 1.348006e-07 | same-data mse 1.214854e-07 | mae 2.969840e-04 | top1 N/A | spearman N/A
+2026-12-03 11:26:28,488 Epoch 26/50
+2026-12-03 11:26:37,152 train loss 1.168307e-07 | same-data mse 8.474905e-08 | mae 2.598936e-04 | top1 N/A | spearman N/A
+2026-12-03 11:26:37,168 Epoch 27/50
+2026-12-03 11:26:45,778 train loss 6.970693e-08 | same-data mse 3.343214e-08 | mae 1.620829e-04 | top1 N/A | spearman N/A
+2026-12-03 11:26:45,821 Epoch 28/50
+2026-12-03 11:26:54,179 train loss 3.573401e-08 | same-data mse 4.298480e-08 | mae 1.760258e-04 | top1 N/A | spearman N/A
+2026-12-03 11:26:54,202 Epoch 29/50
+2026-12-03 11:27:02,406 train loss 4.842968e-08 | same-data mse 5.821913e-08 | mae 1.884998e-04 | top1 N/A | spearman N/A
+2026-12-03 11:27:02,427 Epoch 30/50
+2026-12-03 11:27:10,671 train loss 5.506983e-08 | same-data mse 4.681608e-08 | mae 1.498911e-04 | top1 N/A | spearman N/A
+2026-12-03 11:27:10,703 Epoch 31/50
+2026-12-03 11:27:19,425 train loss 4.434027e-08 | same-data mse 3.398043e-08 | mae 1.306650e-04 | top1 N/A | spearman N/A
+2026-12-03 11:27:19,474 Epoch 32/50
+2026-12-03 11:27:27,741 train loss 3.922502e-08 | same-data mse 2.608826e-08 | mae 1.214485e-04 | top1 N/A | spearman N/A
+2026-12-03 11:27:27,775 Epoch 33/50
+2026-12-03 11:27:36,072 train loss 2.208511e-08 | same-data mse 9.682718e-09 | mae 8.203907e-05 | top1 N/A | spearman N/A
+2026-12-03 11:27:36,101 Epoch 34/50
+2026-12-03 11:27:45,094 train loss 6.759513e-09 | same-data mse 2.706666e-09 | mae 4.011312e-05 | top1 N/A | spearman N/A
+2026-12-03 11:27:45,142 Epoch 35/50
+2026-12-03 11:27:53,521 train loss 3.075640e-09 | same-data mse 6.954920e-09 | mae 7.191282e-05 | top1 N/A | spearman N/A
+2026-12-03 11:27:53,575 Epoch 36/50
+2026-12-03 11:28:01,771 train loss 9.396060e-09 | same-data mse 1.236756e-08 | mae 8.819372e-05 | top1 N/A | spearman N/A
+2026-12-03 11:28:01,793 Epoch 37/50
+2026-12-03 11:28:10,463 train loss 1.309714e-08 | same-data mse 1.060731e-08 | mae 7.723031e-05 | top1 N/A | spearman N/A
+2026-12-03 11:28:10,491 Epoch 38/50
+2026-12-03 11:28:18,663 train loss 9.204210e-09 | same-data mse 6.335373e-09 | mae 6.101617e-05 | top1 N/A | spearman N/A
+2026-12-03 11:28:18,688 Epoch 39/50
+2026-12-03 11:28:26,850 train loss 5.550027e-09 | same-data mse 5.069227e-09 | mae 5.948070e-05 | top1 N/A | spearman N/A
+2026-12-03 11:28:26,874 Epoch 40/50
+2026-12-03 11:28:34,969 train loss 6.453822e-09 | same-data mse 3.891532e-09 | mae 5.047258e-05 | top1 N/A | spearman N/A
+2026-12-03 11:28:34,987 Epoch 41/50
+2026-12-03 11:28:43,020 train loss 2.959999e-09 | same-data mse 2.367165e-09 | mae 4.284542e-05 | top1 N/A | spearman N/A
+2026-12-03 11:28:43,034 Epoch 42/50
+2026-12-03 11:28:51,644 train loss 2.935018e-09 | same-data mse 4.254914e-09 | mae 5.614047e-05 | top1 N/A | spearman N/A
+2026-12-03 11:28:51,667 Epoch 43/50
+2026-12-03 11:29:00,040 train loss 4.984225e-09 | same-data mse 3.951183e-09 | mae 5.399180e-05 | top1 N/A | spearman N/A
+2026-12-03 11:29:00,058 Epoch 44/50
+2026-12-03 11:29:08,403 train loss 3.487608e-09 | same-data mse 1.499720e-09 | mae 3.091016e-05 | top1 N/A | spearman N/A
+2026-12-03 11:29:08,433 Epoch 45/50
+2026-12-03 11:29:16,922 train loss 1.443085e-09 | same-data mse 1.365751e-09 | mae 3.382043e-05 | top1 N/A | spearman N/A
+2026-12-03 11:29:16,948 Epoch 46/50
+2026-12-03 11:29:25,272 train loss 1.276390e-09 | same-data mse 1.369665e-09 | mae 3.351425e-05 | top1 N/A | spearman N/A
+2026-12-03 11:29:25,301 Epoch 47/50
+2026-12-03 11:29:36,163 train loss 1.569172e-09 | same-data mse 1.176078e-09 | mae 2.871296e-05 | top1 N/A | spearman N/A
+2026-12-03 11:29:36,217 Epoch 48/50
+2026-12-03 11:29:45,202 train loss 1.138805e-09 | same-data mse 1.202013e-09 | mae 2.912405e-05 | top1 N/A | spearman N/A
+2026-12-03 11:29:45,229 Epoch 49/50
+2026-12-03 11:29:54,853 train loss 1.533653e-09 | same-data mse 1.168708e-09 | mae 2.665598e-05 | top1 N/A | spearman N/A
+2026-12-03 11:29:55,155 Epoch 50/50
+2026-12-03 11:30:03,955 train loss 9.550977e-10 | same-data mse 3.432680e-10 | mae 1.525817e-05 | top1 N/A | spearman N/A
+2026-12-03 11:30:03,992 Finished. Best same-data MAE 1.525817e-05 | elapsed 439.9 seconds
+2026-12-03 11:30:03,992 Evaluate: python evaluate_debug.py --model_dir /Users/Angelina/Documents/GitHub/cs230_project/cs230_project/experiments/Guan_debug_39/C --run-tag maxpool_scale100

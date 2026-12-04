@@ -1,0 +1,23 @@
+{
+    "same_data": true,
+    "epoch": 48,
+    "train_loss": 3.473057631708798e-06,
+    "mse": 2.3333872954541403e-06,
+    "mae": 0.0013143968474659921,
+    "rmse": 0.0015275428948000578,
+    "max_abs_error": 0.002696830407781601,
+    "median_baseline_mae": 0.0002393693,
+    "mae_improvement_percent": -449.1083641327405,
+    "normalized_rmse": 4.729399150723374,
+    "r2": -21.367216326862966,
+    "actual_std": 0.00032298878697231893,
+    "predicted_std": 0.0014591083199898694,
+    "negative_predictions": 5,
+    "top1": null,
+    "top3": null,
+    "spearman": null,
+    "n_ranked_buildings": 0,
+    "n_valid_spearman": 0,
+    "mean_governing_idr_shortfall": null,
+    "elapsed_seconds": 381.9034728340339
+}

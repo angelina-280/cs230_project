@@ -1,0 +1,28 @@
+{
+    "learning_rate": 0.001,
+    "batch_size": 10,
+    "num_epochs": 200,
+    "hidden_dim": 64,
+    "num_layers": 1,
+    "dropout": 0.0,
+    "num_struct_features": 39,
+    "use_dummy_data": false,
+    "data_sources": [
+        {
+            "name": "Guan",
+            "data_dir": "data/processed/Guan_debug_39/D"
+        }
+    ],
+    "_comments": {
+        "learning_rate": "Step size used by the Adam optimizer when updating model params during training",
+        "batch_size": "Number of building vs GM samples processed per training batch",
+        "num_epochs": "Number of complete passes through the training dataset",
+        "hidden_dim": "Number of hidden units in each LSTM layer and the subsequent dense layer",
+        "num_layers": "Number of stacked LSTM layers used to process GM sequences",
+        "dropout": "Fraction of LSTM input connections randomly dropped during training to reduce overfitting (a value of 0.0 disables dropout)",
+        "num_struct_features": "Number of numerical building params provided to the model. With 30 padded story heights: 3 material indicators + 1 story count + 30 story heights + 2 bay dimensions + 3 LFRS indicators = 39",
+        "use_dummy_data": "Whether to use artificially generated data for pipeline testing (False loads the actual processed dataset)",
+        "data_dir": "Directory containing the processed training, development, and testing datasets"
+    },
+    "data_dir": "data/processed/Guan_debug_39/D"
+}

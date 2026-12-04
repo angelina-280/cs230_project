@@ -1,0 +1,93 @@
+{
+    "checkpoint": "/Users/Angelina/Documents/GitHub/cs230_project/cs230_project/experiments/Guan_debug_39/D/runs/maxpool_scale100/debug_best.keras",
+    "target_scale": 100.0,
+    "development_only": true,
+    "same_buildings": [
+        "Guan-0",
+        "Guan-1053",
+        "Guan-1485",
+        "Guan-1539",
+        "Guan-1971",
+        "Guan-513",
+        "Guan-72",
+        "Guan-756",
+        "Guan-81",
+        "Guan-999"
+    ],
+    "seen_train": {
+        "n_samples": 100,
+        "n_buildings": 10,
+        "n_candidate_gms": 10,
+        "model_regression": {
+            "mse": 4.3775185356011415e-07,
+            "mae": 0.000434376288679371,
+            "rmse": 0.0006616281837710015,
+            "max_abs_error": 0.002654623484802247,
+            "median_baseline_mae": 0.0015045335899999998,
+            "mae_improvement_percent": 71.1288407539395,
+            "normalized_rmse": 0.27550308675158836,
+            "r2": 0.9240980491903468,
+            "actual_std": 0.0024015272989212234,
+            "predicted_std": 0.002286197873872211,
+            "negative_predictions": 0,
+            "top1": 0.6,
+            "top3": 1.0,
+            "spearman": 0.846060606060606,
+            "n_ranked_buildings": 10,
+            "n_valid_spearman": 10,
+            "mean_governing_idr_shortfall": 0.0006846609999999998
+        },
+        "model_ranking": {
+            "top1": 0.6,
+            "top3": 1.0,
+            "spearman": 0.846060606060606,
+            "mean_governing_idr_shortfall": 0.0006846609999999998,
+            "mean_relative_shortfall_percent": 7.449899654775938
+        },
+        "processed_peak_ranking": {
+            "top1": 0.6,
+            "top3": 1.0,
+            "spearman": 0.5115151515151515,
+            "mean_governing_idr_shortfall": 0.0008105269999999998,
+            "mean_relative_shortfall_percent": 9.248990433480973
+        }
+    },
+    "unseen_dev": {
+        "n_samples": 480,
+        "n_buildings": 10,
+        "n_candidate_gms": 48,
+        "model_regression": {
+            "mse": 4.331484704278335e-06,
+            "mae": 0.0011795503711508443,
+            "rmse": 0.002081221925763405,
+            "max_abs_error": 0.015292845357322692,
+            "median_baseline_mae": 0.00296368311875,
+            "mae_improvement_percent": 60.199848503090095,
+            "normalized_rmse": 0.5008253101330322,
+            "r2": 0.7491740087301522,
+            "actual_std": 0.004155584559435661,
+            "predicted_std": 0.003528394154468532,
+            "negative_predictions": 0,
+            "top1": 0.4,
+            "top3": 0.5,
+            "spearman": 0.9508467216673904,
+            "n_ranked_buildings": 10,
+            "n_valid_spearman": 10,
+            "mean_governing_idr_shortfall": 0.002177173
+        },
+        "model_ranking": {
+            "top1": 0.4,
+            "top3": 0.5,
+            "spearman": 0.9508467216673904,
+            "mean_governing_idr_shortfall": 0.002177173,
+            "mean_relative_shortfall_percent": 12.078272308745449
+        },
+        "processed_peak_ranking": {
+            "top1": 0.4,
+            "top3": 0.5,
+            "spearman": 0.8020408163265307,
+            "mean_governing_idr_shortfall": 0.002177173,
+            "mean_relative_shortfall_percent": 12.078272308745449
+        }
+    }
+}

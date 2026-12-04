@@ -1,0 +1,17 @@
+{
+    "same_data": true,
+    "seed": 230,
+    "data_sources": [
+        {
+            "name": "Guan",
+            "data_dir": "data/processed/Guan_debug_39/B"
+        }
+    ],
+    "num_struct_features": 39,
+    "num_epochs": 200,
+    "batch_size": 5,
+    "learning_rate": 0.001,
+    "hidden_dim": 64,
+    "num_layers": 1,
+    "dropout": 0.0
+}

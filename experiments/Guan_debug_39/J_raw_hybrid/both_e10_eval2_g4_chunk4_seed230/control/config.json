@@ -1,0 +1,23 @@
+{
+  "mode": "control",
+  "chunk": 4,
+  "gm_batch": 4,
+  "epochs": 10,
+  "eval_every": 2,
+  "seed": 230,
+  "trainable_params": 9537,
+  "n_train": 89423,
+  "n_dev": 29808,
+  "learning_rate": 0.0003,
+  "target_scale": 100,
+  "source_checkpoint": "/Users/Angelina/Documents/GitHub/cs230_project/cs230_project/experiments/Guan_debug_39/J1_expanded_structural/e50_eval5_b128_seed230_all/44_single/best_rank.keras",
+  "original_test_used": false,
+  "raw_samples_preserved": true,
+  "feature_zeroed": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ]
+}
