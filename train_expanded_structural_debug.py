@@ -8,8 +8,8 @@ import pickle
 import time
 import numpy as np
 import pandas as pd
-from train_multiperiod_full_debug import ROOT, DATA, EXTRA_COLUMNS, MULTIPLIERS
-from train_spectral_mlp_debug import build_model, standardize, evaluate, rank_key
+from reference.Iterations.train_multiperiod_full_debug import ROOT, DATA, EXTRA_COLUMNS, MULTIPLIERS
+from reference.Iterations.train_spectral_mlp_debug import build_model, standardize, evaluate, rank_key
 from evaluate_spectral_debug import rank_scores
 
 BASE = ROOT / 'experiments/Guan_debug_39/J1_expanded_structural'

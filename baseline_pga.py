@@ -4,7 +4,7 @@ import numpy as np
 from scipy.stats import spearmanr
 
 from model.data_loader import load_samples, collect_pgas, group_by_building   # adjust if needed
-from utils import Params                                              # adjust if needed
+from reference.Iterations.utils import Params                                              # adjust if needed
 
 params = Params("experiments/base_model/params.json")
 samples = load_samples("dev", params)

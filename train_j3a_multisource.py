@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 from scipy.signal import resample_poly
 
-import utils
+import reference.Iterations.utils as utils
 from model.data_loader import load_samples, get_motion, PROJECT_ROOT
 from train_expanded_structural_debug import (
     load_data as load_guan,
@@ -30,7 +30,7 @@ from train_expanded_structural_debug import (
     ADDED,
     MODES,
 )
-from train_multiperiod_full_debug import (
+from reference.Iterations.train_multiperiod_full_debug import (
     oscillator_coefficients,
     fast_spectrum,
 )
