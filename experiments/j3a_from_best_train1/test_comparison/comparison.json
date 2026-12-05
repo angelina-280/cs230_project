@@ -1,0 +1,78 @@
+{
+  "checkpoint": "/home/ec2-user/cs230_project/experiments/j3a_from_best_train1/best_rank_guan.keras",
+  "split": "test",
+  "results": {
+    "Guan": {
+      "model": {
+        "loss": 2.4610787957169366e-06,
+        "mae": 0.0007956106237556792,
+        "governing_acc": 0.3896940418679549,
+        "top3_acc": 0.782608695652174,
+        "spearman": 0.9736618710502254,
+        "n_samples": 29808,
+        "top1": 0.3896940418679549,
+        "top3": 0.782608695652174,
+        "n_ranked_buildings": 621,
+        "n_valid_spearman": 621,
+        "mean_governing_idr_shortfall": 0.002703097342995169,
+        "mean_relative_shortfall_percent": 12.728490909519397,
+        "mean_top3_relative_shortfall_percent": 3.9491668112670095,
+        "distinct_predicted_governing_gms": 5
+      },
+      "pga_baseline": {
+        "governing_acc": 0.4331723027375201,
+        "top3_acc": 0.6827697262479872,
+        "spearman": 0.7402724446517442,
+        "mean_relative_shortfall_percent": 12.804319734647917,
+        "mean_top3_relative_shortfall_percent": 4.842599706361793,
+        "n_ranked_buildings": 621
+      },
+      "random_selection_expectation": {
+        "governing_acc": 0.020833333333333332,
+        "top3_acc": 0.0625
+      },
+      "candidate_count_min_median_max": [
+        48,
+        48.0,
+        48
+      ],
+      "governing_improvement_percentage_points": -4.347826086956519
+    },
+    "SMC": {
+      "model": {
+        "loss": 8.54340409120116e-06,
+        "mae": 0.0028220061441415036,
+        "governing_acc": 0.32786885245901637,
+        "top3_acc": 0.7704918032786885,
+        "spearman": 0.04596141563354678,
+        "n_samples": 312,
+        "top1": 0.32786885245901637,
+        "top3": 0.7704918032786885,
+        "n_ranked_buildings": 61,
+        "n_valid_spearman": 61,
+        "mean_governing_idr_shortfall": 0.00015841698435736437,
+        "mean_relative_shortfall_percent": 37.361762646708264,
+        "mean_top3_relative_shortfall_percent": 14.025591245382628,
+        "distinct_predicted_governing_gms": 61
+      },
+      "pga_baseline": {
+        "governing_acc": 0.3770491803278688,
+        "top3_acc": 0.8688524590163934,
+        "spearman": 0.29614988836300316,
+        "mean_relative_shortfall_percent": 28.441528978811945,
+        "mean_top3_relative_shortfall_percent": 6.650364799358139,
+        "n_ranked_buildings": 61
+      },
+      "random_selection_expectation": {
+        "governing_acc": 0.28843351548269575,
+        "top3_acc": 0.7505464480874317
+      },
+      "candidate_count_min_median_max": [
+        2,
+        3.0,
+        15
+      ],
+      "governing_improvement_percentage_points": -4.918032786885246
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+    "use_dummy_data": false,
+    "data_sources": [
+        {
+            "name": "Guan",
+            "data_dir": "data/processed/Guan"
+        },
+        {
+            "name": "SMC",
+            "data_dir": "web_scraping/data/processed/CESMD"
+        }
+    ]
+}

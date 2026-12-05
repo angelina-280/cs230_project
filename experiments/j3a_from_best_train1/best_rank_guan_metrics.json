@@ -1,0 +1,37 @@
+{
+  "epoch": 0,
+  "dev": {
+    "Guan": {
+      "loss": 9.950133093410823e-07,
+      "mae": 0.0006403515677250797,
+      "governing_acc": 0.6698872785829307,
+      "top3_acc": 0.9500805152979066,
+      "spearman": 0.9683976581690338,
+      "n_samples": 29808,
+      "top1": 0.6698872785829307,
+      "top3": 0.9500805152979066,
+      "n_ranked_buildings": 621,
+      "n_valid_spearman": 621,
+      "mean_governing_idr_shortfall": 0.0007541969404186795,
+      "mean_relative_shortfall_percent": 4.378353945637171,
+      "mean_top3_relative_shortfall_percent": 0.25632198930236466,
+      "distinct_predicted_governing_gms": 6
+    },
+    "SMC": {
+      "loss": 8.407557745762142e-06,
+      "mae": 0.002821231898246126,
+      "governing_acc": 0.2835820895522388,
+      "top3_acc": 0.8059701492537313,
+      "spearman": -0.08827029449028152,
+      "n_samples": 314,
+      "top1": 0.2835820895522388,
+      "top3": 0.8059701492537313,
+      "n_ranked_buildings": 67,
+      "n_valid_spearman": 67,
+      "mean_governing_idr_shortfall": 0.00010357256209142336,
+      "mean_relative_shortfall_percent": 36.78026460548886,
+      "mean_top3_relative_shortfall_percent": 12.291943528062847,
+      "distinct_predicted_governing_gms": 67
+    }
+  }
+}

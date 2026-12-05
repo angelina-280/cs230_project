@@ -1,0 +1,5 @@
+Partition,Guan_Buildings,Guan_GMs,Guan_Pairs,SMC_Buildings,SMC_GMs,SMC_Pairs,Combined_Buildings,Combined_GMs,Combined_Pairs
+Train,621,144,89423,128,1625,1625,749,1769,91048
+Dev,621,48,29808,71,314,314,692,362,30122
+Test,621,48,29808,68,312,312,689,360,30120
+Total,621,240,149039,134,2251,2251,755,2491,151290
