@@ -1,8 +1,12 @@
 # Python environment
 .venv*/
+.conda/
+.venv/
 venv/
 __pycache__/
+*.py[cod]
 *.pyc
+tf_env/
 
 # Data (too large for GitHub)
 data/
@@ -20,3 +24,20 @@ data/
 # OS / editor
 .DS_Store
 .vscode/
+Thumbs.db
+
+# Credentials
+.env
+*.pem
+*.key
+
+# Generated terminal logs
+*.log
+
+# Local setup diagnostics
+gpu_diagnostics.txt
+kernel_diagnostics.txt
+nvidia_install_check.txt
+j3a_required_files.txt
+preprocessing_details.txt
+preprocessing_search.txt
