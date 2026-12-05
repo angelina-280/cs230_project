@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 import numpy as np
-from evaluate_debug import (load_debug_experiment, run_directory, predict_idrs,
+from reference.Iterations.evaluate_debug import (load_debug_experiment, run_directory, predict_idrs,
                             compute_metrics, write_csv, write_json)
 
 ROOT = Path(__file__).resolve().parent

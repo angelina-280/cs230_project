@@ -33,7 +33,7 @@ def main():
     args = parser.parse_args()
 
     import tensorflow as tf
-    from evaluate_debug import load_debug_experiment, run_directory, predict_idrs
+    from reference.Iterations.evaluate_debug import load_debug_experiment, run_directory, predict_idrs
     from model.data_loader import make_dataset
 
     exp, params, manifest, splits = load_debug_experiment(args.model_dir)

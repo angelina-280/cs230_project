@@ -12,7 +12,7 @@ import pandas as pd
 from scipy.linalg import expm
 from scipy.signal import lfilter
 from evaluate_spectral_debug import ROOT, DATA, resolve_motion, spectrum_at_period, rank_scores
-from train_spectral_mlp_debug import build_model, standardize, evaluate, rank_key
+from reference.Iterations.train_spectral_mlp_debug import build_model, standardize, evaluate, rank_key
 
 BASE = ROOT / 'experiments/Guan_debug_39/I_multiperiod'
 MULTIPLIERS = (0.5, 0.75, 1.25, 1.5, 2.0)

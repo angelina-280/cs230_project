@@ -29,8 +29,8 @@ from pathlib import Path
 import numpy as np
 import tensorflow as tf
 
-import utils
-from evaluate import evaluate
+import reference.Iterations.utils as utils
+from reference.Iterations.evaluate import evaluate
 from model.data_loader import load_samples, make_dataset
 from model.net import build_model
 from model.structural_encoder import StructuralEncoder

@@ -1,9 +1,8 @@
-"""Experiment F-diverse: response-diverse Guan training subset, fixed original dev GMs.
+"""Experiment F: nested Guan training-GM subsets, fixed original dev GMs.
 Run from cs230_project. Requires the working debug scripts and model/net_debug.py.
 Never modifies source pickles, prior B/C/D/E results, or original model files.
 """
 import argparse
-from collections import Counter
 import csv
 import json
 import math
@@ -11,8 +10,8 @@ from pathlib import Path
 import time
 import numpy as np
 
-from evaluate_debug import load_debug_experiment, predict_idrs, write_json, write_csv
-from evaluate_heldout_debug import compare, ranking_summary
+from reference.Iterations.evaluate_debug import load_debug_experiment, predict_idrs, write_json, write_csv
+from reference.Iterations.evaluate_heldout_debug import compare, ranking_summary
 
 ROOT = Path(__file__).resolve().parent
 
@@ -48,46 +47,6 @@ def nested_gms(rows, initial):
     return [ids[i] for i in chosen]
 
 
-
-def governing_counts(rows, buildings, records):
-    """Count exact governing labels; report ties rather than silently dropping them."""
-    b_ids, g_ids = sorted(buildings), list(records)
-    lookup = {(s['building_id'], s['record_id']): float(s['drift']) for s in rows}
-    y = np.array([[lookup[b, g] for g in g_ids] for b in b_ids])
-    if not np.isfinite(y).all() or (y < 0).any():
-        raise ValueError('Invalid IDR labels.')
-    winners = y == y.max(axis=1, keepdims=True)
-    counts = Counter(g_ids[i] for i in y.argmax(axis=1))
-    return counts, int(np.sum(winners.sum(axis=1) > 1))
-
-
-def select_response_diverse(rows, buildings, order, initial, n):
-    """Use training labels only; preserve D and greedily diversify governing labels.
-
-    Maximize the number of different winners, then their entropy; break ties
-    using F1's original peak/length diversity order. Exact ties are broken by
-    record order and reported separately by governing_counts.
-    """
-    b_ids = sorted(buildings)
-    lookup = {(s['building_id'], s['record_id']): float(s['drift']) for s in rows}
-    matrix = np.array([[lookup[b, g] for g in order] for b in b_ids])
-    if not np.isfinite(matrix).all() or (matrix < 0).any():
-        raise ValueError('Invalid IDR labels.')
-    chosen = [order.index(g) for g in initial]
-    if len(set(chosen)) != len(chosen) or not len(chosen) <= n <= len(order):
-        raise ValueError('Invalid initial records or requested subset size.')
-    def score(idx):
-        winners = matrix[:, idx].argmax(axis=1)
-        counts = np.bincount(winners)
-        p = counts[counts > 0] / len(b_ids)
-        return (len(p), float(-np.sum(p * np.log(p))))
-    while len(chosen) < n:
-        candidates = [j for j in range(len(order)) if j not in chosen]
-        best = max(candidates, key=lambda j: score(chosen + [j]))
-        chosen.append(best)
-    return [order[j] for j in chosen]
-
-
 def check_grid(rows, buildings, records, reference):
     expected = {(b, g) for b in buildings for g in records}
     if len(rows) != len(expected) or {(s['building_id'], s['record_id']) for s in rows} != expected:
@@ -117,8 +76,7 @@ def save_evaluation(out, name, samples, model, params, scale):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--train-gms', type=int, choices=(20,), default=20)
-    p.add_argument('--audit-only', action='store_true', help='Print training-label audit; do not train or write outputs.')
+    p.add_argument('--train-gms', type=int, choices=(10, 20, 40, 80, 144), default=20)
     p.add_argument('--epochs', type=int, default=50)
     p.add_argument('--eval-every', type=int, default=5)
     args = p.parse_args()
@@ -127,10 +85,10 @@ def main():
     import tensorflow as tf
     from model.data_loader import load_samples, make_dataset
     from model.net_debug import build_model
-    from evaluate_debug import compute_metrics
+    from reference.Iterations.evaluate_debug import compute_metrics
 
-    out = ROOT / 'experiments' / 'Guan_debug_39' / 'F_diverse' / f'{args.train_gms}GM_e{args.epochs}_eval{args.eval_every}'
-    if out.exists() and not args.audit_only:
+    out = ROOT / 'experiments' / 'Guan_debug_39' / 'F' / f'{args.train_gms}GM_e{args.epochs}_eval{args.eval_every}'
+    if out.exists():
         raise FileExistsError(f'Output exists: {out}; preserve or rename before rerun.')
     _, params, manifest, splits = load_debug_experiment(ROOT / 'experiments/Guan_debug_39/D')
     buildings = set(manifest['buildings'])
@@ -163,34 +121,14 @@ def main():
         if float(current['drift']) != float(s['drift']) or Path(current['motion_path']).resolve() != Path(s['motion_path']).resolve():
             raise ValueError('Original D labels or motion paths changed.')
     order = nested_gms(train_all, manifest['records'])
-    check_grid(train_all, buildings, order, reference)
-    check_grid(dev, buildings, dev_ids, reference)
-    f1_config = ROOT / 'experiments/Guan_debug_39/F/20GM_e50_eval5/config.json'
-    f1 = json.loads(f1_config.read_text())
-    if set(f1['buildings']) != buildings or set(f1['dev_gms']) != dev_ids or len(set(f1['training_gms'])) != 20 or not set(f1['training_gms']) <= train_ids:
-        raise ValueError('F1 configuration does not match the original data.')
-    selected = select_response_diverse(train_all, buildings, order, manifest['records'], args.train_gms)
-    chosen = set(selected)
+    chosen = set(order[:args.train_gms])
     train = [s for s in train_all if s['record_id'] in chosen]
     check_grid(train, buildings, chosen, reference)
+    check_grid(dev, buildings, dev_ids, reference)
     if chosen & dev_ids:
         raise ValueError('Training/development GM overlap.')
-    audit = {}
-    for name, records in [('D_original', list(manifest['records'])), ('F1_original', f1['training_gms']),
-                          ('all_original_train', order), ('F_diverse', selected)]:
-        counts, ties = governing_counts(train_all, buildings, records)
-        audit[name] = {'governing_counts': dict(counts), 'distinct_winners': len(counts), 'tied_buildings': ties}
-    print('TRAINING-LABEL AUDIT (no development labels used for GM selection):', flush=True)
-    print(json.dumps(audit, indent=2), flush=True)
-    print('Selected training records:', ', '.join(selected), flush=True)
-    if args.audit_only:
-        print('Audit complete. No training or output files created.', flush=True)
-        return
-    if audit['F_diverse']['distinct_winners'] < 2:
-        raise ValueError('Selected subset lacks governing diversity; inspect audit before training.')
     out.mkdir(parents=True)
-    write_json(out / 'selection_audit.json', audit)
-    write_json(out / 'config.json', {'training_gms': selected, 'selection_method': 'training-only greedy winner diversity and entropy, starting with D; peak/length order breaks ties', 'nested_order': order,
+    write_json(out / 'config.json', {'training_gms': order[:args.train_gms], 'nested_order': order,
                'dev_gms': sorted(dev_ids), 'buildings': sorted(buildings), 'n_train': len(train),
                'n_dev': len(dev), 'target_scale': scale, 'gm_encoder': 'maxpool', 'seed': 230,
                'epochs': args.epochs, 'batch_size': 10, 'eval_every': args.eval_every,

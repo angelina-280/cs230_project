@@ -17,5 +17,7 @@ These files are of note and are therefore left in the primary path as they were 
 Also, the train_raw_hybrid_debug.py is the model in which the final training model has its weights initialized from and follows a similar hybrid architecture. 
 
 The final experiment results can be found at this directory: experiments/j3a_from_best_train1/
-
+The initial training can be found here: artifacts/pretrained/j3a_guan_hybrid_best_rank.keras
 The held-out test results can be found here: experiments/j3a_from_best_train1/test_comparison/
+
+The files used in the iteration are in reference/Iterations

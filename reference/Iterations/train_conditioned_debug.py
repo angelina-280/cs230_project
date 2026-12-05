@@ -9,8 +9,8 @@ import math
 from pathlib import Path
 import time
 import numpy as np
-from evaluate_debug import load_debug_experiment, predict_idrs, compute_metrics, write_json
-from train_generalization_debug import check_grid, save_evaluation
+from reference.Iterations.evaluate_debug import load_debug_experiment, predict_idrs, compute_metrics, write_json
+from reference.Iterations.train_generalization_debug import check_grid, save_evaluation
 
 ROOT = Path(__file__).resolve().parent
 

@@ -16,7 +16,7 @@ EXPECTED = {'B': (1, 10, 10), 'C': (10, 1, 10), 'D': (10, 10, 100)}
 
 def load_debug_experiment(model_dir):
     """Force one debug source in memory; validate manifest before reading pickles."""
-    from utils import Params
+    from reference.Iterations.utils import Params
     from model.data_loader import load_samples
 
     exp = Path(model_dir).expanduser().resolve()

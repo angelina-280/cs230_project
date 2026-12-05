@@ -27,7 +27,7 @@ import numpy as np
 import tensorflow as tf
 from scipy.signal import resample_poly
 
-import utils
+import reference.Iterations.utils as utils
 from model.data_loader import (
     PROJECT_ROOT,
     PAD_VALUE,

@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from train_raw_hybrid_debug import ROOT, DATA, I3, BASE, group_data, batch, infer
 from train_expanded_structural_debug import load_data
-from train_spectral_mlp_debug import standardize, evaluate, rank_key
+from reference.Iterations.train_spectral_mlp_debug import standardize, evaluate, rank_key
 
 SOURCE = BASE / 'both_e300_eval5_g4_chunk4_seed230'
 OUT = ROOT / 'experiments/Guan_debug_39/J4_hybrid_ranking'

@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from evaluate_spectral_debug import ROOT, DATA, CONFIG, resolve_motion, spectrum_at_period, rank_scores
-from train_spectral_mlp_debug import I1, load_inputs, run
+from reference.Iterations.train_spectral_mlp_debug import I1, load_inputs, run
 
 BASE = ROOT / 'experiments/Guan_debug_39/I_expanded'
 

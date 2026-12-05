@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from train_expanded_structural_debug import ROOT, DATA, I3, MODES, load_data
-from train_spectral_mlp_debug import build_model, evaluate, rank_key
+from reference.Iterations.train_spectral_mlp_debug import build_model, evaluate, rank_key
 from evaluate_spectral_debug import resolve_motion
 
 BASE = ROOT / 'experiments/Guan_debug_39/J_raw_hybrid'

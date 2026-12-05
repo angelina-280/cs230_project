@@ -10,9 +10,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from train_expanded_structural_debug import ROOT, DATA, I3, ADDED, load_data
-from train_multiperiod_full_debug import oscillator_coefficients, fast_spectrum
+from reference.Iterations.train_multiperiod_full_debug import oscillator_coefficients, fast_spectrum
 from evaluate_spectral_debug import resolve_motion, spectrum_at_period, rank_scores
-from train_spectral_mlp_debug import evaluate
+from reference.Iterations.train_spectral_mlp_debug import evaluate
 from train_raw_hybrid_debug import group_data, infer
 
 BASE=ROOT/'experiments/Guan_debug_39'

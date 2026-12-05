@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from train_expanded_structural_debug import ROOT, DATA, I3, load_data, train as train_mlp
 from train_raw_hybrid_debug import group_data, run as train_grouped, infer
-from train_spectral_mlp_debug import standardize, evaluate
+from reference.Iterations.train_spectral_mlp_debug import standardize, evaluate
 from evaluate_spectral_debug import rank_scores
 
 OUT = ROOT / 'experiments/Guan_debug_39/K1_unseen_buildings'

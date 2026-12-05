@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 import time
 
-from evaluate_debug import load_debug_experiment, predict_idrs, compute_metrics, write_json, run_directory
+from reference.Iterations.evaluate_debug import load_debug_experiment, predict_idrs, compute_metrics, write_json, run_directory
 
 
 def main():
